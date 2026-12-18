@@ -41,10 +41,16 @@ const ogImageUrl = image ? toAbsoluteUrl(image, origin) : '';
     {ogImageUrl && <meta name="twitter:image" content={ogImageUrl} />}
   </head>
   <body>
+    <div class="ambient-bg" aria-hidden="true">
+      <div class="ambient-orb ambient-orb--blue"></div>
+      <div class="ambient-orb ambient-orb--cream"></div>
+      <div class="ambient-orb ambient-orb--silver"></div>
+    </div>
+
     <Navbar />
     <main><div class="container"><slot /></div></main>
     <footer class="site-footer">
-      <div class="container" style="display:flex;justify-content:space-between;flex-wrap:wrap;gap:0.5rem;">
+      <div class="container footer-inner">
         <span>© {new Date().getFullYear()} {site.name}</span>
         <span>{site.footerNote || '純靜態建置'}</span>
       </div>

@@ -9,11 +9,11 @@ const featured = getFeaturedExperiences(6);
 
 <BaseLayout title="關於與聯絡" description={site.intro}>
   <article class="print-sheet">
-    <div style="display:flex;justify-content:space-between;align-items:flex-start;flex-wrap:wrap;gap:1rem;margin-bottom:1.4rem;">
+    <div style="display:flex;justify-content:space-between;align-items:flex-start;flex-wrap:wrap;gap:1rem;margin-bottom:1.75rem;">
       <div>
-        <h1 style="margin:0 0 0.25rem;">{site.name}</h1>
+        <h1 style="margin:0 0 0.3rem;">{site.name}</h1>
         <p style="margin:0;color:var(--text-muted);font-weight:500;">{site.tagline}</p>
-        {site.location && <p style="margin:0.2rem 0 0;font-size:0.9rem;color:var(--text-muted);">地區：{site.location}</p>}
+        {site.location && <p style="margin:0.25rem 0 0;font-size:0.9rem;color:var(--text-tertiary);">地區：{site.location}</p>}
       </div>
       <div class="btn-row no-print">
         <button type="button" class="btn btn-primary" id="print-btn">列印／儲存 PDF</button>
@@ -21,24 +21,29 @@ const featured = getFeaturedExperiences(6);
       </div>
     </div>
 
-    <section style="margin-bottom:1.5rem;"><h2>簡介</h2><p>{site.intro}</p></section>
+    <section style="margin-bottom:1.75rem;"><h2>簡介</h2><p>{site.intro}</p></section>
 
     {site.skills.length > 0 && (
-      <section style="margin-bottom:1.5rem;">
+      <section style="margin-bottom:1.75rem;">
         <h2>專業技能</h2>
-        <div class="skills-grid" style="margin-bottom:0;">
-          {site.skills.map((g) => <div class="skill-card"><h3>{g.title}</h3><p style="margin:0;color:var(--text-muted);">{g.items.join('、')}</p></div>)}
+        <div class="skills-grid">
+          {site.skills.map((g) => (
+            <div class="about-skill-card">
+              <h3>{g.title}</h3>
+              <p style="margin:0;color:var(--text-muted);font-size:0.93rem;">{g.items.join('、')}</p>
+            </div>
+          ))}
         </div>
       </section>
     )}
 
     {site.highlights.length > 0 && (
-      <section style="margin-bottom:1.5rem;">
+      <section style="margin-bottom:1.75rem;">
         <h2>重點經歷摘要</h2>
         {site.highlights.map((h) => (
           <div class="timeline-item">
             <div style="display:flex;justify-content:space-between;gap:1rem;flex-wrap:wrap;">
-              <strong>{h.title}</strong><span style="color:var(--text-muted);font-size:0.9rem;">{h.period}</span>
+              <strong>{h.title}</strong><span style="color:var(--text-muted);font-size:0.9rem;font-variant-numeric:tabular-nums;">{h.period}</span>
             </div>
             <p style="margin:0.25rem 0 0;color:var(--text-muted);">{h.detail}</p>
           </div>
@@ -47,10 +52,10 @@ const featured = getFeaturedExperiences(6);
     )}
 
     {featured.length > 0 && (
-      <section style="margin-bottom:1.5rem;">
+      <section style="margin-bottom:1.75rem;">
         <h2>代表作品與執行紀錄</h2>
         <ul style="padding-left:1.2rem;margin:0;">
-          {featured.map((e) => <li style="margin-bottom:0.35rem;"><strong>{e.title}</strong>{e.role && ` — ${e.role}`}{e.date && `（${e.date}）`}{e.summary && `：${e.summary}`}</li>)}
+          {featured.map((e) => <li style="margin-bottom:0.4rem;"><strong>{e.title}</strong>{e.role && ` — ${e.role}`}{e.date && `（${e.date}）`}{e.summary && `：${e.summary}`}</li>)}
         </ul>
       </section>
     )}

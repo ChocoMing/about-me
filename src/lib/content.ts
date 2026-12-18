@@ -90,7 +90,7 @@ const DEFAULT_SITE: SiteConfig = {
   name: '個人作品集',
   tagline: '靜態網站',
   intro: '請於 src/data/site.json 填入你的自我介紹。',
-  siteUrl: 'https://chocoming.github.io/about-me',
+  siteUrl: 'https://me.chocoming.cc',
   skills: [],
   socials: [],
   highlights: [],

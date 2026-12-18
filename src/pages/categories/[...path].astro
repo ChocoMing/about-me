@@ -1,5 +1,6 @@
 ---
 import CategorySidebar from '../../components/CategorySidebar.astro';
+import ExperienceCard from '../../components/ExperienceCard.astro';
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import { getAllCategoriesFlat, getAllExperiences, getCategoryTree, getExperiencesInCategory, type CategoryNode } from '../../lib/content';
 import { encodePathSegments, withBase } from '../../lib/paths';
@@ -31,41 +32,38 @@ const pageDesc = category?.description || `瀏覽「${pageTitle}」相關紀錄�
         ))}
       </nav>
 
-      <h1 style="margin:0 0 0.3rem;">{pageTitle}</h1>
-      <p style="margin:0 0 1rem;color:var(--text-muted);">{pageDesc}</p>
+      <h1 class="cat-page-title">{pageTitle}</h1>
+      <p class="cat-page-desc">{pageDesc}</p>
 
       {category && category.children.length > 0 && (
-        <div class="tag-list" style="margin-bottom:0.9rem;">
+        <div class="tag-list cat-filter-wrap">
           {category.children.map((sub) => (
-            <a class="tag-pill" href={withBase(`/categories/${encodePathSegments(sub.path)}/`)}>{sub.label} ({sub.totalCount})</a>
+            <a class="tag-pill" href={withBase(`/categories/${encodePathSegments(sub.path)}/`)}>
+              <span>{sub.label}</span>
+              <span class="pill-count">{sub.totalCount}</span>
+            </a>
           ))}
         </div>
       )}
 
       {allTags.length > 0 && (
-        <div class="tag-list no-print" id="tag-filter-bar" role="group" aria-label="標籤篩選" style="margin-bottom:0.9rem;">
+        <div class="floating-filter-bar no-print" id="tag-filter-bar" role="group" aria-label="標籤篩選">
           <button type="button" class="tag-pill is-active" data-tag="">全部標籤</button>
-          {allTags.map((tag) => <button type="button" class="tag-pill" data-tag={tag}>#{tag}</button>)}
+          {allTags.map((tag) => (
+            <button type="button" class="tag-pill" data-tag={tag}>#{tag}</button>
+          ))}
         </div>
       )}
 
-      <p id="result-count" data-total={String(items.length)} style="font-size:0.88rem;color:var(--text-muted);margin:0 0 1rem;">顯示 {items.length} 筆經歷</p>
+      <p id="result-count" data-total={String(items.length)} style="font-size:0.86rem;color:var(--text-muted);margin:0 0 1.1rem;">顯示 {items.length} 筆經歷</p>
 
       <div class="card-grid">
         {items.map((exp) => (
-          <a class="exp-card" data-exp-card data-tags={JSON.stringify(exp.tags)} href={withBase(`/experiences/${encodePathSegments(exp.slug)}/`)}>
-            {exp.cover && <img class="exp-cover" src={withBase(exp.cover)} alt={exp.title} loading="lazy" />}
-            <div class="exp-card-body">
-              <div class="exp-meta">{exp.date && <span>{exp.date}</span>}{exp.role && <span>{exp.role}</span>}</div>
-              <h3>{exp.title}</h3>
-              {exp.summary && <p class="exp-summary">{exp.summary}</p>}
-              {exp.tags.length > 0 && <div class="tag-list">{exp.tags.map((t) => <span class="tag-pill">#{t}</span>)}</div>}
-            </div>
-          </a>
+          <ExperienceCard exp={exp} showTags={true} filterable={true} />
         ))}
       </div>
 
-      <p id="empty-msg" hidden style="color:var(--text-muted);margin-top:1.25rem;">找不到符合此標籤的經歷，請改選其他標籤。</p>
+      <p id="empty-msg" hidden style="color:var(--text-muted);margin-top:1.5rem;">找不到符合此標籤的經歷，請改選其他標籤。</p>
     </section>
   </div>
 </BaseLayout>

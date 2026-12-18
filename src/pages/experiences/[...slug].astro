@@ -19,13 +19,15 @@ const { prev, next } = getAdjacentExperiences(exp.slug);
       {exp.breadcrumbs.map((c) => (<><span>/</span><a href={withBase(`/categories/${encodePathSegments(c.path)}/`)}>{c.label}</a></>))}
     </nav>
 
-    <h1 style="margin:0.25rem 0 0.5rem;">{exp.title}</h1>
-    <div class="exp-meta" style="font-size:0.92rem;margin-bottom:0.75rem;">
-      {exp.date && <span>日期：{exp.date}</span>}{exp.role && <span>角色：{exp.role}</span>}
+    <h1 style="margin:0.3rem 0 0.6rem;">{exp.title}</h1>
+    <div class="exp-meta" style="font-size:0.9rem;margin-bottom:0.85rem;">
+      {exp.date && <span>日期：{exp.date}</span>}
+      {exp.date && exp.role && <span class="exp-meta-dot" aria-hidden="true">·</span>}
+      {exp.role && <span>角色：{exp.role}</span>}
     </div>
 
     {exp.tags.length > 0 && (
-      <div class="tag-list" style="margin-bottom:1rem;">
+      <div class="tag-list" style="margin-bottom:1.1rem;">
         {exp.tags.map((tag) => {
           const baseCat = exp.categoryPath ? `/categories/${encodePathSegments(exp.categoryPath)}/` : '/categories/';
           return <a class="tag-pill" href={`${withBase(baseCat)}?tag=${encodeURIComponent(tag)}`}>#{tag}</a>;

@@ -1,0 +1,69 @@
+---
+import type { ExperienceItem } from '../lib/content';
+import { encodePathSegments, withBase } from '../lib/paths';
+
+interface Props {
+  exp: ExperienceItem;
+  /** 是否套用精選玻璃材質，預設依 frontmatter 的 featured 判斷 */
+  featured?: boolean;
+  /** 首頁維持極簡（不顯示標籤），列表頁可開啟 */
+  showTags?: boolean;
+  /** 啟用列表頁的標籤篩選屬性 */
+  filterable?: boolean;
+}
+
+const {
+  exp,
+  featured = exp.featured,
+  showTags = false,
+  filterable = false,
+} = Astro.props;
+
+const href = withBase(`/experiences/${encodePathSegments(exp.slug)}/`);
+const fallbackLabel = exp.breadcrumbs.at(-1)?.label || '紀錄';
+---
+
+<a
+  class:list={['exp-card', { 'exp-card--featured': featured }]}
+  href={href}
+  data-exp-card={filterable ? '' : undefined}
+  data-tags={filterable ? JSON.stringify(exp.tags) : undefined}
+>
+  <div class="exp-card-media">
+    {exp.cover ? (
+      <img
+        class="exp-cover"
+        src={withBase(exp.cover)}
+        alt={exp.title}
+        loading="lazy"
+        decoding="async"
+      />
+    ) : (
+      <div class="exp-cover--placeholder" aria-hidden="true">
+        <span>{fallbackLabel}</span>
+      </div>
+    )}
+  </div>
+
+  <div class="exp-card-body">
+    {(exp.date || exp.role) && (
+      <div class="exp-meta">
+        {exp.date && <time datetime={exp.date}>{exp.date}</time>}
+        {exp.date && exp.role && <span class="exp-meta-dot" aria-hidden="true">·</span>}
+        {exp.role && <span>{exp.role}</span>}
+      </div>
+    )}
+
+    <h3 class="exp-card-title">{exp.title}</h3>
+
+    {exp.summary && <p class="exp-summary">{exp.summary}</p>}
+
+    {showTags && exp.tags.length > 0 && (
+      <div class="tag-list exp-card-tags">
+        {exp.tags.map((tag) => (
+          <span class="tag-pill">#{tag}</span>
+        ))}
+      </div>
+    )}
+  </div>
+</a>

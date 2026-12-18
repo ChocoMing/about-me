@@ -1,0 +1,70 @@
+---
+import ExperienceCard from './ExperienceCard.astro';
+import type { CategoryNode, ExperienceItem } from '../lib/content';
+import { encodePathSegments, withBase } from '../lib/paths';
+
+interface Props {
+  category: CategoryNode;
+  items: ExperienceItem[];
+  sectionId: string;
+  limit?: number;
+}
+
+const { category, items, sectionId, limit = 4 } = Astro.props;
+
+function flattenChildren(nodes: CategoryNode[]): CategoryNode[] {
+  const out: CategoryNode[] = [];
+  for (const node of nodes) {
+    out.push(node);
+    if (node.children.length > 0) out.push(...flattenChildren(node.children));
+  }
+  return out;
+}
+
+const subcategories = flattenChildren(category.children);
+
+const displayItems = [...items]
+  .sort((a, b) => Number(b.featured) - Number(a.featured))
+  .slice(0, limit);
+
+const catHref = withBase(`/categories/${encodePathSegments(category.path)}/`);
+---
+
+<section
+  id={sectionId}
+  class="category-section"
+  aria-labelledby={`${sectionId}-heading`}
+>
+  <div class="category-section-head">
+    <div class="category-section-title-group">
+      <h2 id={`${sectionId}-heading`}>{category.label}</h2>
+      {category.description && (
+        <p class="category-section-desc">{category.description}</p>
+      )}
+    </div>
+
+    <a class="view-all-link" href={catHref}>
+      查看全部 →
+    </a>
+  </div>
+
+  {subcategories.length > 0 && (
+    <div class="tag-list subcat-bar" aria-label={`${category.label} 子分類`}>
+      {subcategories.map((sub) => (
+        <a
+          class="tag-pill"
+          href={withBase(`/categories/${encodePathSegments(sub.path)}/`)}
+        >
+          <span>{sub.label}</span>
+          <span class="pill-count">{sub.totalCount}</span>
+        </a>
+      ))}
+    </div>
+  )}
+
+  <div class="card-grid" data-count={String(displayItems.length)}>
+    {displayItems.map((exp) => (
+      <ExperienceCard exp={exp} />
+    ))}
+  </div>
+</section>

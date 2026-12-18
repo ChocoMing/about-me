@@ -1,72 +1,94 @@
 ---
+import CategorySection from '../components/CategorySection.astro';
 import BaseLayout from '../layouts/BaseLayout.astro';
-import { getFeaturedExperiences, getLatestExperiences, getSiteConfig } from '../lib/content';
-import { encodePathSegments, withBase } from '../lib/paths';
+import {
+  getCategoryTree,
+  getExperiencesInCategory,
+  getSiteConfig,
+} from '../lib/content';
+import { withBase } from '../lib/paths';
 
 const site = getSiteConfig();
-const featured = getFeaturedExperiences(4);
-const latest = getLatestExperiences(6);
+const categoryTree = getCategoryTree();
 ---
 
 <BaseLayout>
-  <section class="hero">
+  <section class="hero" aria-label="自我介紹">
     <p class="hero-eyebrow">{site.tagline}</p>
     <h1>{site.name}</h1>
-    <p>{site.intro}</p>
+    <p class="hero-intro">{site.intro}</p>
     <div class="btn-row">
       <a class="btn btn-primary" href={withBase('/categories/')}>瀏覽所有經歷</a>
       <a class="btn btn-secondary" href={withBase('/about/')}>關於／簡歷列印</a>
     </div>
   </section>
 
-  {site.skills.length > 0 && (
-    <section aria-labelledby="skills-h">
-      <div class="section-header"><h2 id="skills-h">核心技能與亮點</h2></div>
-      <div class="skills-grid">
-        {site.skills.map((g) => (
-          <div class="skill-card">
-            <h3>{g.title}</h3>
-            <div class="tag-list">{g.items.map((item) => <span class="tag-pill">{item}</span>)}</div>
-          </div>
-        ))}
-      </div>
-    </section>
-  )}
-
-  {featured.length > 0 && (
-    <section aria-labelledby="feat-h" style="margin-bottom:2.25rem;">
-      <div class="section-header"><h2 id="feat-h">精選經歷</h2><a href={withBase('/categories/')}>查看全部 →</a></div>
-      <div class="card-grid">
-        {featured.map((exp) => (
-          <a class="exp-card" href={withBase(`/experiences/${encodePathSegments(exp.slug)}/`)}>
-            {exp.cover ? <img class="exp-cover" src={withBase(exp.cover)} alt={exp.title} loading="lazy" /> : <div class="exp-cover" aria-hidden="true"></div>}
-            <div class="exp-card-body">
-              <div class="exp-meta">{exp.date && <span>{exp.date}</span>}{exp.role && <span>{exp.role}</span>}</div>
-              <h3>{exp.title}</h3>
-              {exp.summary && <p class="exp-summary">{exp.summary}</p>}
-            </div>
-          </a>
-        ))}
-      </div>
-    </section>
-  )}
-
-  <section aria-labelledby="latest-h">
-    <div class="section-header"><h2 id="latest-h">最新經歷</h2><a href={withBase('/categories/')}>依分類與標籤篩選 →</a></div>
-    <div class="card-grid">
-      {latest.map((exp) => (
-        <a class="exp-card" href={withBase(`/experiences/${encodePathSegments(exp.slug)}/`)}>
-          <div class="exp-card-body">
-            <div class="exp-meta">
-              {exp.date && <span>{exp.date}</span>}
-              {exp.breadcrumbs.length > 0 && <span>{exp.breadcrumbs.map((b) => b.label).join(' / ')}</span>}
-            </div>
-            <h3>{exp.title}</h3>
-            {exp.summary && <p class="exp-summary">{exp.summary}</p>}
-            {exp.tags.length > 0 && <div class="tag-list">{exp.tags.map((t) => <span class="tag-pill">#{t}</span>)}</div>}
-          </div>
+  {categoryTree.length > 0 && (
+    <nav class="floating-filter-bar no-print" aria-label="快速跳轉主分類" data-cat-jump-bar>
+      {categoryTree.map((cat, idx) => (
+        <a class="tag-pill" href={`#cat-${idx}`} data-target-id={`cat-${idx}`}>
+          <span>{cat.label}</span>
+          <span class="pill-count">{cat.totalCount}</span>
         </a>
       ))}
-    </div>
-  </section>
+    </nav>
+  )}
+
+  {categoryTree.map((cat, idx) => (
+    <CategorySection
+      category={cat}
+      items={getExperiencesInCategory(cat.path)}
+      sectionId={`cat-${idx}`}
+      limit={4}
+    />
+  ))}
+
+  {site.skills.length > 0 && (
+    <section class="skills-strip" aria-labelledby="skills-heading">
+      <div class="skills-strip-header">
+        <h2 id="skills-heading">核心技能與專長</h2>
+        <a class="view-all-link" href={withBase('/about/')}>完整簡介與聯絡方式 →</a>
+      </div>
+      <div class="skills-grid">
+        {site.skills.map((group) => (
+          <div class="skill-group">
+            <h3>{group.title}</h3>
+            <div class="tag-list">
+              {group.items.map((item) => (
+                <span class="tag-pill">{item}</span>
+              ))}
+            </div>
+          </div>
+        ))}
+      </div>
+    </section>
+  )}
 </BaseLayout>
+
+<script>
+  const jumpBar = document.querySelector<HTMLElement>('[data-cat-jump-bar]');
+  if (jumpBar && 'IntersectionObserver' in window) {
+    const pills = Array.from(jumpBar.querySelectorAll<HTMLAnchorElement>('[data-target-id]'));
+    const sections = pills
+      .map((pill) => document.getElementById(pill.dataset.targetId || ''))
+      .filter((el): el is HTMLElement => el !== null);
+
+    const setActive = (id: string) => {
+      for (const pill of pills) {
+        pill.classList.toggle('is-active', pill.dataset.targetId === id);
+      }
+    };
+
+    const observer = new IntersectionObserver(
+      (entries) => {
+        const visible = entries
+          .filter((entry) => entry.isIntersecting)
+          .sort((a, b) => a.boundingClientRect.top - b.boundingClientRect.top);
+        if (visible[0]?.target.id) setActive(visible[0].target.id);
+      },
+      { rootMargin: '-22% 0px -60% 0px', threshold: 0 }
+    );
+
+    for (const section of sections) observer.observe(section);
+  }
+</script>
