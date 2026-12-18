@@ -13,7 +13,7 @@ interface Props {
 
 const site = getSiteConfig();
 const { title, description = site.intro, image = site.defaultOgImage, ogType = 'website' } = Astro.props;
-const greetingMatch = site.name.match(/^(Hello,?\s+I['’]?m\s+)(.+)$/i);
+const greetingMatch = site.name.match(/^(This\s+is\s+|Hello,?\s+I['’]?m\s+)(.+)$/i);
 const brandName = greetingMatch ? greetingMatch[2].trim() : site.name;
 const fullTitle = title ? `${title} | ${brandName}` : brandName;
 const origin = Astro.site ?? site.siteUrl;
