@@ -89,9 +89,9 @@ function flattenSubs(nodes: CategoryNode[], level = 0): Array<{ node: CategoryNo
   </div>
 </header>
 
-<div id="drawer-backdrop" class="drawer-backdrop" hidden></div>
+<div id="drawer-backdrop" class="drawer-backdrop" aria-hidden="true"></div>
 
-<aside id="mobile-drawer" class="mobile-drawer" aria-label="手機導覽選單" aria-hidden="true" hidden>
+<aside id="mobile-drawer" class="mobile-drawer" aria-label="手機導覽選單" aria-hidden="true">
   <div class="drawer-header">
     <strong>{brandName}</strong>
     <button id="drawer-close" type="button" class="drawer-close" aria-label="關閉選單">✕</button>
@@ -131,6 +131,105 @@ function flattenSubs(nodes: CategoryNode[], level = 0): Array<{ node: CategoryNo
   </nav>
 </aside>
 
+<style is:global>
+  /* 手機版頂部選單滑動收合過渡（確保即使還原 v4 global.css 也能正常運作） */
+  .site-header {
+    transition: background-color 0.24s ease, border-color 0.24s ease, transform 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+
+  @media (max-width: 900px) {
+    .site-header.is-hidden {
+      transform: translateY(calc(-100% - 8px));
+      pointer-events: none;
+    }
+
+    /* 讓首頁分類膠囊列在手機版點擊燈光或 video 後依然保持置頂不消失 */
+    main .floating-filter-bar[data-cat-jump-bar] {
+      position: sticky;
+      top: calc(var(--header-h) + 0.65rem);
+      z-index: 30;
+      width: fit-content;
+      max-width: 100%;
+      flex-wrap: nowrap;
+      overflow-x: auto;
+      overscroll-behavior-x: contain;
+      -webkit-overflow-scrolling: touch;
+      scrollbar-width: none;
+      border-radius: var(--radius-pill);
+      transition: top 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    main .floating-filter-bar[data-cat-jump-bar]::-webkit-scrollbar {
+      display: none;
+    }
+
+    main .floating-filter-bar[data-cat-jump-bar] .tag-pill {
+      flex-shrink: 0;
+      white-space: nowrap;
+    }
+
+    body.header-is-hidden main .floating-filter-bar[data-cat-jump-bar] {
+      top: 0.65rem;
+    }
+  }
+
+  /* 手機漢堡選單背景遮罩平滑淡入／淡出 */
+  #drawer-backdrop.drawer-backdrop {
+    display: block;
+    opacity: 0;
+    visibility: hidden;
+    pointer-events: none;
+    transition: opacity 0.22s ease, visibility 0s linear 0.22s;
+  }
+
+  #drawer-backdrop.drawer-backdrop.is-open {
+    opacity: 1;
+    visibility: visible;
+    pointer-events: auto;
+    transition: opacity 0.26s ease, visibility 0s linear 0s;
+  }
+
+  /* 手機漢堡選單抽屜從右側平滑滑入／滑回 */
+  #mobile-drawer.mobile-drawer {
+    display: flex;
+    transform: translate3d(100%, 0, 0);
+    opacity: 0;
+    visibility: hidden;
+    pointer-events: none;
+    will-change: transform, opacity;
+    transition:
+      transform 0.26s cubic-bezier(0.32, 0, 0.67, 0),
+      opacity 0.2s ease,
+      visibility 0s linear 0.26s;
+  }
+
+  #mobile-drawer.mobile-drawer.is-open {
+    transform: translate3d(0, 0, 0);
+    opacity: 1;
+    visibility: visible;
+    pointer-events: auto;
+    transition:
+      transform 0.34s cubic-bezier(0.22, 1, 0.36, 1),
+      opacity 0.22s ease,
+      visibility 0s linear 0s;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    #drawer-backdrop.drawer-backdrop,
+    #mobile-drawer.mobile-drawer,
+    main .floating-filter-bar[data-cat-jump-bar] {
+      transition: none !important;
+    }
+  }
+
+  @media print {
+    #drawer-backdrop.drawer-backdrop,
+    #mobile-drawer.mobile-drawer {
+      display: none !important;
+    }
+  }
+</style>
+
 <script>
   const themeToggle = document.getElementById('theme-toggle');
   const themeColorMeta = document.getElementById('theme-color-meta');
@@ -166,35 +265,46 @@ function flattenSubs(nodes: CategoryNode[], level = 0): Array<{ node: CategoryNo
   const closeBtn = document.getElementById('drawer-close');
   const drawer = document.getElementById('mobile-drawer');
   const backdrop = document.getElementById('drawer-backdrop');
-  const isDrawerOpen = () => drawer !== null && !drawer.hidden;
+
+  // 初始鎖定隱藏狀態，避免鍵盤 Tab 誤跳進抽屜內
+  drawer?.setAttribute('inert', '');
+  backdrop?.setAttribute('inert', '');
+
+  const isDrawerOpen = () => drawer !== null && drawer.classList.contains('is-open');
 
   function showHeader(): void {
     siteHeader?.classList.remove('is-hidden');
+    document.body.classList.remove('header-is-hidden');
   }
 
   function hideHeader(): void {
     siteHeader?.classList.add('is-hidden');
+    document.body.classList.add('header-is-hidden');
   }
 
   function openDrawer(): void {
-    if (!drawer || !backdrop || !toggleBtn) return;
+    if (!drawer || !backdrop || !toggleBtn || isDrawerOpen()) return;
     showHeader();
-    drawer.hidden = false;
-    backdrop.hidden = false;
+    backdrop.removeAttribute('inert');
+    drawer.removeAttribute('inert');
+    backdrop.classList.add('is-open');
+    drawer.classList.add('is-open');
     drawer.setAttribute('aria-hidden', 'false');
     toggleBtn.setAttribute('aria-expanded', 'true');
     document.body.classList.add('scroll-locked');
-    closeBtn?.focus();
+    window.requestAnimationFrame(() => closeBtn?.focus({ preventScroll: true }));
   }
 
   function closeDrawer(restoreFocus = false): void {
-    if (!drawer || !backdrop || !toggleBtn || drawer.hidden) return;
-    drawer.hidden = true;
-    backdrop.hidden = true;
+    if (!drawer || !backdrop || !toggleBtn || !isDrawerOpen()) return;
+    backdrop.classList.remove('is-open');
+    drawer.classList.remove('is-open');
     drawer.setAttribute('aria-hidden', 'true');
     toggleBtn.setAttribute('aria-expanded', 'false');
     document.body.classList.remove('scroll-locked');
-    if (restoreFocus) toggleBtn.focus();
+    if (restoreFocus) toggleBtn.focus({ preventScroll: true });
+    drawer.setAttribute('inert', '');
+    backdrop.setAttribute('inert', '');
   }
 
   toggleBtn?.addEventListener('click', () => (isDrawerOpen() ? closeDrawer(true) : openDrawer()));
