@@ -874,7 +874,7 @@ main {
   padding-bottom: 0.04em;
 }
 
-/* Hero Focus Vertical Marquee (3.0s hold + 0.35s fast scroll up × 3 = 10.05s) */
+/* Hero Focus Vertical Marquee (1.65s hold + 0.35s fast scroll up × 3 = 6.0s) */
 .hero-focus {
   margin: 0 0 0.7rem;
   display: flex;
@@ -913,7 +913,7 @@ main {
   display: flex;
   flex-direction: column;
   align-items: flex-start;
-  animation: focus-roll 10.05s infinite;
+  animation: focus-roll 6s infinite;
   will-change: transform;
 }
 
@@ -943,17 +943,17 @@ main {
 
 @keyframes focus-roll {
   0%,
-  29.85% {
+  27.5% {
     transform: translate3d(0, 0, 0);
     animation-timing-function: cubic-bezier(0.22, 1, 0.36, 1);
   }
   33.33%,
-  63.18% {
+  60.83% {
     transform: translate3d(0, calc(var(--focus-h) * -1), 0);
     animation-timing-function: cubic-bezier(0.22, 1, 0.36, 1);
   }
   66.67%,
-  96.52% {
+  94.17% {
     transform: translate3d(0, calc(var(--focus-h) * -2), 0);
     animation-timing-function: cubic-bezier(0.22, 1, 0.36, 1);
   }
