@@ -11,8 +11,8 @@ import { withBase } from '../lib/paths';
 const site = getSiteConfig();
 const categoryTree = getCategoryTree();
 
-// 只幫名字（"Hello, I'm " 後面的部分）套用橘色漸層
-const greetingMatch = site.name.match(/^(Hello,?\s+I['’]m\s+)(.+)$/i);
+// 只幫名字（"This is " 或 "Hello, I'm " 後面的部分）套用橘色漸層
+const greetingMatch = site.name.match(/^(This\s+is\s+|Hello,?\s+I['’]?m\s+)(.+)$/i);
 const heroGreeting = greetingMatch ? greetingMatch[1] : '';
 const heroDisplayName = greetingMatch ? greetingMatch[2] : site.name;
 
