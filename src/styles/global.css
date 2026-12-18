@@ -360,7 +360,11 @@ main {
   backdrop-filter: var(--glass-blur);
   border-bottom: var(--glass-border);
   box-shadow: var(--header-shadow);
-  transition: background-color 0.24s ease, border-color 0.24s ease;
+  transition:
+    transform 0.28s cubic-bezier(0.22, 1, 0.36, 1),
+    opacity 0.22s ease,
+    background-color 0.24s ease,
+    border-color 0.24s ease;
 }
 
 .header-inner {
@@ -870,7 +874,7 @@ main {
   padding-bottom: 0.04em;
 }
 
-/* Hero Focus Vertical Marquee (2.0s hold + 0.35s fast scroll up × 3 = 7.05s) */
+/* Hero Focus Vertical Marquee (3.0s hold + 0.35s fast scroll up × 3 = 10.05s) */
 .hero-focus {
   margin: 0 0 0.7rem;
   display: flex;
@@ -905,23 +909,11 @@ main {
   padding-inline: 0.08em;
 }
 
-/* 漸層底線改用偽元素，避免 border-bottom 壓縮內部高度導致滾動偏移 */
-.focus-marquee-window::after {
-  content: "";
-  position: absolute;
-  left: 0;
-  right: 0;
-  bottom: 0;
-  height: 2px;
-  border-radius: 2px;
-  background: var(--orange-gradient);
-}
-
 .focus-marquee-track {
   display: flex;
   flex-direction: column;
   align-items: flex-start;
-  animation: focus-roll 7.05s infinite;
+  animation: focus-roll 10.05s infinite;
   will-change: transform;
 }
 
@@ -951,17 +943,17 @@ main {
 
 @keyframes focus-roll {
   0%,
-  28.37% {
+  29.85% {
     transform: translate3d(0, 0, 0);
     animation-timing-function: cubic-bezier(0.22, 1, 0.36, 1);
   }
   33.33%,
-  61.7% {
+  63.18% {
     transform: translate3d(0, calc(var(--focus-h) * -1), 0);
     animation-timing-function: cubic-bezier(0.22, 1, 0.36, 1);
   }
   66.67%,
-  95.04% {
+  96.52% {
     transform: translate3d(0, calc(var(--focus-h) * -2), 0);
     animation-timing-function: cubic-bezier(0.22, 1, 0.36, 1);
   }
@@ -1467,6 +1459,18 @@ main {
 }
 
 @media (max-width: 900px) {
+  .site-header.is-hidden {
+    transform: translateY(-105%);
+    opacity: 0;
+    pointer-events: none;
+  }
+
+  .site-header:focus-within {
+    transform: translateY(0);
+    opacity: 1;
+    pointer-events: auto;
+  }
+
   .desktop-nav {
     display: none;
   }
