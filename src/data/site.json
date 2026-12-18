@@ -1,6 +1,6 @@
 {
   "name": "This is ChocoMing",
-  "tagline": "音控 · 影像紀錄",
+  "tagline": "Hello!",
   "intro": "專注於活動現場音響混音、多機影像直播，習慣透過文字紀錄每一場製作的配置與復盤心得。",
   "siteUrl": "https://me.chocoming.cc",
   "defaultOgImage": "/images/og-default.jpg",
@@ -12,19 +12,18 @@
     {
       "title": "音控與音響系統",
       "items": [
-        "數位混音台",
+        "類比混音台",
         "現場收音",
         "回饋抑制",
         "喇叭擺位"
       ]
     },
     {
-      "title": "影像與專案協作",
+      "title": "視訊技術",
       "items": [
-        "現場紀錄攝影",
-        "剪輯調色",
-        "流程統籌",
-        "跨組通訊"
+        "現場直播紀錄",
+        "直播片段剪輯",
+        "視訊技術統籌"
       ]
     }
   ],
@@ -47,7 +46,7 @@
     },
     {
       "label": "YouTube 頻道",
-      "url": "https://youtube.com/@example"
+      "url": "https://youtube.com/@chocoming18"
     }
   ]
 }
