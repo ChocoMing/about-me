@@ -1,7 +1,7 @@
 ---
 import Navbar from '../components/Navbar.astro';
 import { getSiteConfig } from '../lib/content';
-import { toAbsoluteUrl } from '../lib/paths';
+import { isActiveRoute, toAbsoluteUrl, withBase } from '../lib/paths';
 import '../styles/global.css';
 
 interface Props {
@@ -13,14 +13,13 @@ interface Props {
 
 const site = getSiteConfig();
 const { title, description = site.intro, image = site.defaultOgImage, ogType = 'website' } = Astro.props;
-const greetingMatch = site.name.match(/^(This\s+is\s+|Hello,?\s+I['’]?m\s+)(.+)$/i);
-const brandName = greetingMatch ? greetingMatch[2].trim() : site.name;
-const fullTitle = title ? `${title} | ${brandName}` : brandName;
+const fullTitle = title ? `${title} | ${site.name}` : `${site.name} — ${site.tagline}`;
 const origin = Astro.site ?? site.siteUrl;
 const canonicalUrl = (() => {
   try { return new URL(Astro.url.pathname, origin).toString(); } catch { return ''; }
 })();
 const ogImageUrl = image ? toAbsoluteUrl(image, origin) : '';
+const isHome = isActiveRoute(Astro.url.pathname, withBase('/'), true);
 ---
 
 <!doctype html>
@@ -44,11 +43,158 @@ const ogImageUrl = image ? toAbsoluteUrl(image, origin) : '';
         }
       })();
     </script>
+    {isHome && (
+      <script is:inline>
+        (function () {
+          try {
+            if ('scrollRestoration' in history) {
+              history.scrollRestoration = 'manual';
+            }
+
+            var navEntry =
+              performance.getEntriesByType &&
+              performance.getEntriesByType('navigation')[0];
+            var isReload = navEntry
+              ? navEntry.type === 'reload'
+              : performance.navigation && performance.navigation.type === 1;
+
+            // 首頁重新載入時，移除網址列殘留的 #cat-* 等錨點，避免瀏覽器直接跳到下方文章
+            if (isReload && window.location.hash) {
+              history.replaceState(
+                null,
+                '',
+                window.location.pathname + window.location.search
+              );
+            }
+
+            // 非重新載入且帶有明確 #錨點（例如從其他頁連來 /#cat-1）時，尊重原本跳轉
+            if (!isReload && window.location.hash.length > 1) return;
+
+            var root = document.documentElement;
+            var prevScrollBehavior = root.style.scrollBehavior;
+            var unlocked = false;
+            var guardActive = true;
+            var touchStartY = null;
+            var postLoadTimers = [];
+
+            // 暫時停用 smooth，確保任何置頂動作都瞬間完成
+            root.style.scrollBehavior = 'auto';
+
+            function getScrollY() {
+              return (
+                window.scrollY ||
+                window.pageYOffset ||
+                (document.documentElement ? document.documentElement.scrollTop : 0) ||
+                (document.body ? document.body.scrollTop : 0) ||
+                0
+              );
+            }
+
+            function snapTop() {
+              if (unlocked || !guardActive) return;
+              if (getScrollY() <= 0) return;
+              try {
+                window.scrollTo({ top: 0, left: 0, behavior: 'instant' });
+              } catch (e) {
+                window.scrollTo(0, 0);
+              }
+              if (document.documentElement) document.documentElement.scrollTop = 0;
+              if (document.body) document.body.scrollTop = 0;
+            }
+
+            function unlock() {
+              if (!guardActive && unlocked) return;
+              unlocked = true;
+              guardActive = false;
+              root.style.scrollBehavior = prevScrollBehavior;
+              for (var i = 0; i < postLoadTimers.length; i += 1) {
+                window.clearTimeout(postLoadTimers[i]);
+              }
+              postLoadTimers = [];
+              window.removeEventListener('scroll', onScrollGuard);
+              window.removeEventListener('touchstart', onTouchStart);
+              window.removeEventListener('touchmove', onTouchMove);
+              window.removeEventListener('wheel', onWheel);
+              window.removeEventListener('keydown', onKeyDown);
+              document.removeEventListener('click', onAnchorClick, true);
+            }
+
+            function onScrollGuard() {
+              if (unlocked || !guardActive) return;
+              snapTop();
+            }
+
+            function onTouchStart(e) {
+              touchStartY = e.touches && e.touches[0] ? e.touches[0].clientY : null;
+            }
+
+            // 只有手指「往上推」（代表使用者真的想往下瀏覽）才解除置頂；
+            // 下拉重新整理（手指往下拖）不會誤關保護
+            function onTouchMove(e) {
+              if (touchStartY === null || !e.touches || !e.touches[0]) return;
+              if (e.touches[0].clientY - touchStartY < -8) {
+                unlock();
+              }
+            }
+
+            function onWheel(e) {
+              if (e.deltaY > 0) unlock();
+            }
+
+            function onKeyDown(e) {
+              var k = e.key;
+              if (k === 'ArrowDown' || k === 'PageDown' || k === 'End' || k === ' ') {
+                unlock();
+              }
+            }
+
+            function onAnchorClick(e) {
+              var target = e.target;
+              if (target && target.closest && target.closest('a[href^="#"]')) {
+                unlock();
+              }
+            }
+
+            function scheduleChecks() {
+              var delays = [0, 80, 200, 450, 800, 1200];
+              for (var i = 0; i < delays.length; i += 1) {
+                postLoadTimers.push(window.setTimeout(snapTop, delays[i]));
+              }
+              postLoadTimers.push(window.setTimeout(unlock, 1800));
+            }
+
+            snapTop();
+            window.addEventListener('scroll', onScrollGuard, { passive: true });
+            window.addEventListener('touchstart', onTouchStart, { passive: true });
+            window.addEventListener('touchmove', onTouchMove, { passive: true });
+            window.addEventListener('wheel', onWheel, { passive: true });
+            window.addEventListener('keydown', onKeyDown, { passive: true });
+            document.addEventListener('click', onAnchorClick, true);
+
+            window.addEventListener('DOMContentLoaded', snapTop);
+            window.addEventListener('load', function () {
+              snapTop();
+              scheduleChecks();
+            });
+            window.addEventListener('pageshow', function (e) {
+              if (!e.persisted || isReload) {
+                snapTop();
+              }
+            });
+            if (document.fonts && document.fonts.ready) {
+              document.fonts.ready.then(snapTop);
+            }
+            // 安全保險：避免 load 遲遲未觸發時永久停用 smooth scroll
+            postLoadTimers.push(window.setTimeout(unlock, 6000));
+          } catch (e) {}
+        })();
+      </script>
+    )}
     <title>{fullTitle}</title>
     <meta name="description" content={description} />
     {canonicalUrl && <link rel="canonical" href={canonicalUrl} />}
     <meta property="og:type" content={ogType} />
-    <meta property="og:site_name" content={brandName} />
+    <meta property="og:site_name" content={site.name} />
     <meta property="og:title" content={fullTitle} />
     <meta property="og:description" content={description} />
     {canonicalUrl && <meta property="og:url" content={canonicalUrl} />}
@@ -69,7 +215,7 @@ const ogImageUrl = image ? toAbsoluteUrl(image, origin) : '';
     <main><div class="container"><slot /></div></main>
     <footer class="site-footer">
       <div class="container footer-inner">
-        <span>© {new Date().getFullYear()} {brandName}</span>
+        <span>© {new Date().getFullYear()} {site.name}</span>
         <span>{site.footerNote || '純靜態建置'}</span>
       </div>
     </footer>
