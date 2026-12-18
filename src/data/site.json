@@ -1,13 +1,13 @@
 {
   "name": "ChocoMing — 個人經歷與作品集",
-  "tagline": "音控 · 燈光 · 影像紀錄",
-  "intro": "專注於活動現場音響混音、舞台燈光執行與多機影像剪輯，習慣透過文字紀錄每一場製作的配置與復盤心得。",
+  "tagline": "音控 · 影像紀錄",
+  "intro": "專注於活動現場音響混音、多機影像直播，習慣透過文字紀錄每一場製作的配置與復盤心得。",
   "siteUrl": "https://me.chocoming.cc",
   "defaultOgImage": "/images/og-default.jpg",
-  "email": "hello@example.com",
-  "location": "台灣",
+  "email": "chocoming929@gmail.com",
+  "location": "臺灣 台南",
   "resumePdf": "",
-  "footerNote": "更新內容只需編輯 Markdown 並 push 至 Git",
+  "footerNote": "使用Gemini及ChocoMing滿滿的愛製作",
   "skills": [
     {
       "title": "音控與音響系統",
@@ -16,15 +16,6 @@
         "現場收音",
         "回饋抑制",
         "喇叭擺位"
-      ]
-    },
-    {
-      "title": "舞台燈光",
-      "items": [
-        "DMX 編程",
-        "基礎 Rigging",
-        "Cue 表執行",
-        "燈位配置"
       ]
     },
     {
