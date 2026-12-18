@@ -10,13 +10,46 @@ import { withBase } from '../lib/paths';
 
 const site = getSiteConfig();
 const categoryTree = getCategoryTree();
+
+// 只幫名字（"Hello, I'm " 後面的部分）套用橘色漸層
+const greetingMatch = site.name.match(/^(Hello,?\s+I['’]m\s+)(.+)$/i);
+const heroGreeting = greetingMatch ? greetingMatch[1] : '';
+const heroDisplayName = greetingMatch ? greetingMatch[2] : site.name;
+
+// 跑馬燈輪播項目（維持 3 項可直接搭配 CSS keyframes；要改文字直接改這裡）
+const focusItems = ['活動音控', '現場視訊', '線上直播'];
+
+// 首頁已有動態「我專注於…」，自動移除 intro 開頭重複的「專注於…，」句段
+// SEO meta 與「關於／聯絡」頁仍會保留完整 site.intro
+const heroNote = site.intro.replace(/^專注於[^，,]*[，,]\s*/, '').trim();
 ---
 
 <BaseLayout>
   <section class="hero" aria-label="自我介紹">
     <p class="hero-eyebrow">{site.tagline}</p>
-    <h1>{site.name}</h1>
-    <p class="hero-intro">{site.intro}</p>
+    <h1>
+      {heroGreeting ? (
+        <>{heroGreeting}<span class="text-gradient-orange">{heroDisplayName}</span></>
+      ) : (
+        <span class="text-gradient-orange">{heroDisplayName}</span>
+      )}
+    </h1>
+
+    <p class="hero-focus">
+      <span>我專注於</span>
+      <span class="focus-marquee-static text-gradient-orange">{focusItems.join('、')}</span>
+      <span class="focus-marquee-window" aria-hidden="true">
+        <span class="focus-marquee-track">
+          {focusItems.map((item) => (
+            <span class="focus-marquee-item">{item}</span>
+          ))}
+          <span class="focus-marquee-item">{focusItems[0]}</span>
+        </span>
+      </span>
+    </p>
+
+    {heroNote && <p class="hero-intro">{heroNote}</p>}
+
     <div class="btn-row">
       <a class="btn btn-primary" href={withBase('/categories/')}>瀏覽所有經歷</a>
       <a class="btn btn-secondary" href={withBase('/about/')}>關於／簡歷列印</a>
