@@ -778,7 +778,7 @@ const heroNote = site.intro.replace(/^專注於[^，,]*[，,]\s*/, '').trim();
         return;
       }
 
-      const expandedPadX = vpW <= 640 ? Math.max(24, restPadLeft) : Math.max(restPadLeft, Math.min(vpW * 0.08, 120));
+      const expandedPadX = vpW <= 640 ? Math.max(24, restPadLeft) : Math.max(36, Math.min(vpW * 0.055, 120));
       const vertMargin = vpW <= 640 ? 72 : Math.max(108, fullH * 0.14);
       const availW = Math.max(200, vpW - expandedPadX * 2);
       const availH = Math.max(160, fullH - vertMargin);
