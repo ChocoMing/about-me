@@ -22,45 +22,66 @@ function flattenSubs(nodes: CategoryNode[], level = 0): Array<{ node: CategoryNo
   <div class="container header-inner">
     <a class="brand" href={withBase('/')}>{site.name}</a>
 
-    <nav class="desktop-nav" aria-label="主導覽">
-      <a class:list={['nav-link', { 'is-active': isActiveRoute(currentPath, withBase('/'), true) }]} href={withBase('/')}>首頁</a>
+    <div class="header-actions">
+      <nav class="desktop-nav" aria-label="主導覽">
+        <a class:list={['nav-link', { 'is-active': isActiveRoute(currentPath, withBase('/'), true) }]} href={withBase('/')}>首頁</a>
 
-      {categories.map((cat) => {
-        const href = catHref(cat.path);
-        const subs = flattenSubs(cat.children);
-        const active = isActiveRoute(currentPath, href);
-        if (subs.length === 0) {
-          return <a class:list={['nav-link', { 'is-active': active }]} href={href}>{cat.label}</a>;
-        }
-        return (
-          <div class="nav-dropdown" data-dropdown>
-            <a class:list={['nav-link', { 'is-active': active }]} href={href}>{cat.label}</a>
-            <button type="button" class="dropdown-toggle" aria-label={`展開「${cat.label}」子分類`} aria-expanded="false" data-dropdown-toggle>▾</button>
-            <div class="dropdown-menu" role="menu">
-              <a class="dropdown-item" href={href} role="menuitem">
-                <span>全部 {cat.label}</span><span class="count-badge">{cat.totalCount}</span>
-              </a>
-              {subs.map(({ node, isSub }) => (
-                <a class:list={['dropdown-item', { 'is-sub': isSub }]} href={catHref(node.path)} role="menuitem">
-                  <span>{node.label}</span><span class="count-badge">{node.totalCount}</span>
+        {categories.map((cat) => {
+          const href = catHref(cat.path);
+          const subs = flattenSubs(cat.children);
+          const active = isActiveRoute(currentPath, href);
+          if (subs.length === 0) {
+            return <a class:list={['nav-link', { 'is-active': active }]} href={href}>{cat.label}</a>;
+          }
+          return (
+            <div class="nav-dropdown" data-dropdown>
+              <a class:list={['nav-link', { 'is-active': active }]} href={href}>{cat.label}</a>
+              <button type="button" class="dropdown-toggle" aria-label={`展開「${cat.label}」子分類`} aria-expanded="false" data-dropdown-toggle>▾</button>
+              <div class="dropdown-menu" role="menu">
+                <a class="dropdown-item" href={href} role="menuitem">
+                  <span>全部 {cat.label}</span><span class="count-badge">{cat.totalCount}</span>
                 </a>
-              ))}
+                {subs.map(({ node, isSub }) => (
+                  <a class:list={['dropdown-item', { 'is-sub': isSub }]} href={catHref(node.path)} role="menuitem">
+                    <span>{node.label}</span><span class="count-badge">{node.totalCount}</span>
+                  </a>
+                ))}
+              </div>
             </div>
-          </div>
-        );
-      })}
+          );
+        })}
 
-      <a class:list={['nav-link', { 'is-active': isActiveRoute(currentPath, withBase('/categories/'), true) }]} href={withBase('/categories/')}>全部經歷</a>
-      <a class:list={['nav-link', { 'is-active': isActiveRoute(currentPath, withBase('/about/')) }]} href={withBase('/about/')}>關於／聯絡</a>
-    </nav>
+        <a class:list={['nav-link', { 'is-active': isActiveRoute(currentPath, withBase('/categories/'), true) }]} href={withBase('/categories/')}>全部經歷</a>
+        <a class:list={['nav-link', { 'is-active': isActiveRoute(currentPath, withBase('/about/')) }]} href={withBase('/about/')}>關於／聯絡</a>
+      </nav>
 
-    <button id="menu-toggle" type="button" class="hamburger-btn" aria-label="開啟選單" aria-expanded="false" aria-controls="mobile-drawer">
-      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true">
-        <line x1="4" y1="7" x2="20" y2="7" />
-        <line x1="4" y1="12" x2="20" y2="12" />
-        <line x1="4" y1="17" x2="20" y2="17" />
-      </svg>
-    </button>
+      <button
+        id="theme-toggle"
+        type="button"
+        class="theme-toggle no-print"
+        aria-label="切換為白天模式"
+        aria-pressed="false"
+        title="切換黑暗／白天模式"
+      >
+        <svg class="theme-icon theme-icon--sun" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <circle cx="12" cy="12" r="4" />
+          <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41" />
+        </svg>
+        <svg class="theme-icon theme-icon--moon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z" />
+        </svg>
+        <span class="theme-label theme-label--to-light">白天</span>
+        <span class="theme-label theme-label--to-dark">黑暗</span>
+      </button>
+
+      <button id="menu-toggle" type="button" class="hamburger-btn" aria-label="開啟選單" aria-expanded="false" aria-controls="mobile-drawer">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true">
+          <line x1="4" y1="7" x2="20" y2="7" />
+          <line x1="4" y1="12" x2="20" y2="12" />
+          <line x1="4" y1="17" x2="20" y2="17" />
+        </svg>
+      </button>
+    </div>
   </div>
 </header>
 
@@ -107,6 +128,34 @@ function flattenSubs(nodes: CategoryNode[], level = 0): Array<{ node: CategoryNo
 </aside>
 
 <script>
+  const themeToggle = document.getElementById('theme-toggle');
+  const themeColorMeta = document.getElementById('theme-color-meta');
+
+  function getCurrentTheme(): 'dark' | 'light' {
+    return document.documentElement.getAttribute('data-theme') === 'light' ? 'light' : 'dark';
+  }
+
+  function syncThemeButton(theme: 'dark' | 'light'): void {
+    if (!themeToggle) return;
+    const isLight = theme === 'light';
+    themeToggle.setAttribute('aria-pressed', String(isLight));
+    themeToggle.setAttribute('aria-label', isLight ? '切換為黑暗模式' : '切換為白天模式');
+    if (themeColorMeta) {
+      themeColorMeta.setAttribute('content', isLight ? '#F5F5F7' : '#0D0D10');
+    }
+  }
+
+  syncThemeButton(getCurrentTheme());
+
+  themeToggle?.addEventListener('click', () => {
+    const nextTheme: 'dark' | 'light' = getCurrentTheme() === 'light' ? 'dark' : 'light';
+    document.documentElement.setAttribute('data-theme', nextTheme);
+    try {
+      localStorage.setItem('theme', nextTheme);
+    } catch {}
+    syncThemeButton(nextTheme);
+  });
+
   const toggleBtn = document.getElementById('menu-toggle');
   const closeBtn = document.getElementById('drawer-close');
   const drawer = document.getElementById('mobile-drawer');
