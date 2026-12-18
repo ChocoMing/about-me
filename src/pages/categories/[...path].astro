@@ -1,0 +1,105 @@
+---
+import CategorySidebar from '../../components/CategorySidebar.astro';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import { getAllCategoriesFlat, getAllExperiences, getCategoryTree, getExperiencesInCategory, type CategoryNode } from '../../lib/content';
+import { encodePathSegments, withBase } from '../../lib/paths';
+
+export function getStaticPaths() {
+  return [
+    { params: { path: undefined }, props: { category: null as CategoryNode | null } },
+    ...getAllCategoriesFlat().map((cat) => ({ params: { path: cat.path }, props: { category: cat } })),
+  ];
+}
+
+const { category } = Astro.props as { category: CategoryNode | null };
+const activePath = category?.path ?? '';
+const items = getExperiencesInCategory(activePath);
+const allTags = Array.from(new Set(items.flatMap((i) => i.tags))).sort((a, b) => a.localeCompare(b, 'zh-Hant'));
+const pageTitle = category ? category.label : '全部經歷';
+const pageDesc = category?.description || `瀏覽「${pageTitle}」相關紀錄與作品。`;
+---
+
+<BaseLayout title={pageTitle} description={pageDesc}>
+  <div class="cat-layout">
+    <CategorySidebar categories={getCategoryTree()} activePath={activePath} totalCount={getAllExperiences().length} />
+
+    <section>
+      <nav class="breadcrumbs no-print" aria-label="麵包屑">
+        <a href={withBase('/')}>首頁</a><span>/</span><a href={withBase('/categories/')}>全部經歷</a>
+        {category?.breadcrumbs.map((c, i) => (
+          <><span>/</span>{i === category.breadcrumbs.length - 1 ? <span>{c.label}</span> : <a href={withBase(`/categories/${encodePathSegments(c.path)}/`)}>{c.label}</a>}</>
+        ))}
+      </nav>
+
+      <h1 style="margin:0 0 0.3rem;">{pageTitle}</h1>
+      <p style="margin:0 0 1rem;color:var(--text-muted);">{pageDesc}</p>
+
+      {category && category.children.length > 0 && (
+        <div class="tag-list" style="margin-bottom:0.9rem;">
+          {category.children.map((sub) => (
+            <a class="tag-pill" href={withBase(`/categories/${encodePathSegments(sub.path)}/`)}>{sub.label} ({sub.totalCount})</a>
+          ))}
+        </div>
+      )}
+
+      {allTags.length > 0 && (
+        <div class="tag-list no-print" id="tag-filter-bar" role="group" aria-label="標籤篩選" style="margin-bottom:0.9rem;">
+          <button type="button" class="tag-pill is-active" data-tag="">全部標籤</button>
+          {allTags.map((tag) => <button type="button" class="tag-pill" data-tag={tag}>#{tag}</button>)}
+        </div>
+      )}
+
+      <p id="result-count" data-total={String(items.length)} style="font-size:0.88rem;color:var(--text-muted);margin:0 0 1rem;">顯示 {items.length} 筆經歷</p>
+
+      <div class="card-grid">
+        {items.map((exp) => (
+          <a class="exp-card" data-exp-card data-tags={JSON.stringify(exp.tags)} href={withBase(`/experiences/${encodePathSegments(exp.slug)}/`)}>
+            {exp.cover && <img class="exp-cover" src={withBase(exp.cover)} alt={exp.title} loading="lazy" />}
+            <div class="exp-card-body">
+              <div class="exp-meta">{exp.date && <span>{exp.date}</span>}{exp.role && <span>{exp.role}</span>}</div>
+              <h3>{exp.title}</h3>
+              {exp.summary && <p class="exp-summary">{exp.summary}</p>}
+              {exp.tags.length > 0 && <div class="tag-list">{exp.tags.map((t) => <span class="tag-pill">#{t}</span>)}</div>}
+            </div>
+          </a>
+        ))}
+      </div>
+
+      <p id="empty-msg" hidden style="color:var(--text-muted);margin-top:1.25rem;">找不到符合此標籤的經歷，請改選其他標籤。</p>
+    </section>
+  </div>
+</BaseLayout>
+
+<script>
+  const bar = document.getElementById('tag-filter-bar');
+  const cards = Array.from(document.querySelectorAll<HTMLElement>('[data-exp-card]'));
+  const countEl = document.getElementById('result-count');
+  const emptyEl = document.getElementById('empty-msg');
+
+  function applyFilter(tag: string, syncUrl = true): void {
+    let visible = 0;
+    for (const card of cards) {
+      let tags: string[] = [];
+      try { tags = JSON.parse(card.dataset.tags || '[]').map(String); } catch { tags = []; }
+      const match = !tag || tags.includes(tag);
+      card.hidden = !match;
+      if (match) visible += 1;
+    }
+    bar?.querySelectorAll<HTMLButtonElement>('[data-tag]').forEach((b) => b.classList.toggle('is-active', b.dataset.tag === tag));
+    const total = countEl?.dataset.total ?? String(cards.length);
+    if (countEl) countEl.textContent = tag ? `標籤「#${tag}」：顯示 ${visible} / ${total} 筆` : `顯示 ${total} 筆經歷`;
+    if (emptyEl) emptyEl.hidden = visible > 0;
+    if (syncUrl) {
+      const url = new URL(window.location.href);
+      tag ? url.searchParams.set('tag', tag) : url.searchParams.delete('tag');
+      window.history.replaceState({}, '', url);
+    }
+  }
+
+  bar?.addEventListener('click', (e) => {
+    const btn = e.target instanceof HTMLElement ? e.target.closest<HTMLButtonElement>('[data-tag]') : null;
+    if (btn) applyFilter(btn.dataset.tag ?? '');
+  });
+  const initTag = new URLSearchParams(window.location.search).get('tag') ?? '';
+  if (initTag) applyFilter(initTag, false);
+</script>

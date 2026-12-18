@@ -1,0 +1,62 @@
+{
+  "name": "ChocoMing — 個人經歷與作品集",
+  "tagline": "音控 · 燈光 · 影像紀錄",
+  "intro": "專注於活動現場音響混音、舞台燈光執行與多機影像剪輯，習慣透過文字紀錄每一場製作的配置與復盤心得。",
+  "siteUrl": "https://chocoming.github.io/about-me",
+  "defaultOgImage": "/images/og-default.jpg",
+  "email": "hello@example.com",
+  "location": "台灣",
+  "resumePdf": "",
+  "footerNote": "更新內容只需編輯 Markdown 並 push 至 Git",
+  "skills": [
+    {
+      "title": "音控與音響系統",
+      "items": [
+        "數位混音台",
+        "現場收音",
+        "回饋抑制",
+        "喇叭擺位"
+      ]
+    },
+    {
+      "title": "舞台燈光",
+      "items": [
+        "DMX 編程",
+        "基礎 Rigging",
+        "Cue 表執行",
+        "燈位配置"
+      ]
+    },
+    {
+      "title": "影像與專案協作",
+      "items": [
+        "現場紀錄攝影",
+        "剪輯調色",
+        "流程統籌",
+        "跨組通訊"
+      ]
+    }
+  ],
+  "highlights": [
+    {
+      "period": "2025 – 2026",
+      "title": "聯合展演技術統籌",
+      "detail": "整合音響、燈光、影像三組排練時程與現場 Cue 執行。"
+    },
+    {
+      "period": "2024 – 2025",
+      "title": "講座與論壇 PA 音控",
+      "detail": "執行超過 15 場演講與音樂會擴聲與多軌側錄。"
+    }
+  ],
+  "socials": [
+    {
+      "label": "GitHub",
+      "url": "https://github.com/ChocoMing"
+    },
+    {
+      "label": "YouTube 頻道",
+      "url": "https://youtube.com/@example"
+    }
+  ]
+}

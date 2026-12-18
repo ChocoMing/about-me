@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+# 綁定自訂網域並安裝 sitemap 套件後可取消下行註解：
+# Sitemap: https://yourdomain.com/sitemap-index.xml

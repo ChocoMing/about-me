@@ -1,0 +1,16 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { withBase } from '../lib/paths';
+---
+
+<BaseLayout title="找不到頁面">
+  <section class="hero" style="text-align:center;">
+    <p class="hero-eyebrow">404</p>
+    <h1>找不到這個頁面</h1>
+    <p style="margin-inline:auto;">連結可能已移動或輸入有誤，請返回首頁或瀏覽全部經歷。</p>
+    <div class="btn-row" style="justify-content:center;">
+      <a class="btn btn-primary" href={withBase('/')}>返回首頁</a>
+      <a class="btn btn-secondary" href={withBase('/categories/')}>瀏覽所有經歷</a>
+    </div>
+  </section>
+</BaseLayout>

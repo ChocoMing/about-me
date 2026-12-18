@@ -1,0 +1,44 @@
+---
+import type { CategoryNode } from '../lib/content';
+import { encodePathSegments, withBase } from '../lib/paths';
+
+interface Props {
+  categories: CategoryNode[];
+  activePath: string;
+  totalCount: number;
+}
+
+const { categories, activePath, totalCount } = Astro.props;
+
+function flatten(nodes: CategoryNode[]): CategoryNode[] {
+  const out: CategoryNode[] = [];
+  for (const node of nodes) {
+    out.push(node);
+    if (node.children.length > 0) out.push(...flatten(node.children));
+  }
+  return out;
+}
+const flatNodes = flatten(categories);
+---
+
+<aside class="cat-sidebar no-print" aria-label="分類篩選">
+  <p class="sidebar-title">分類目錄</p>
+  <ul class="tree-list">
+    <li>
+      <a class:list={['tree-link', { 'is-active': activePath === '' }]} href={withBase('/categories/')}>
+        <span>全部經歷</span><span class="count-badge">{totalCount}</span>
+      </a>
+    </li>
+    {flatNodes.map((node) => (
+      <li>
+        <a
+          class:list={['tree-link', { 'is-active': activePath === node.path }]}
+          style={`padding-left: ${0.55 + node.depth * 0.9}rem`}
+          href={withBase(`/categories/${encodePathSegments(node.path)}/`)}
+        >
+          <span>{node.label}</span><span class="count-badge">{node.totalCount}</span>
+        </a>
+      </li>
+    ))}
+  </ul>
+</aside>

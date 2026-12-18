@@ -1,0 +1,44 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import { getAdjacentExperiences, getAllExperiences, renderMarkdownToHtml, type ExperienceItem } from '../../lib/content';
+import { encodePathSegments, withBase } from '../../lib/paths';
+
+export function getStaticPaths() {
+  return getAllExperiences().map((exp) => ({ params: { slug: exp.slug }, props: { exp } }));
+}
+
+const { exp } = Astro.props as { exp: ExperienceItem };
+const html = await renderMarkdownToHtml(exp.body);
+const { prev, next } = getAdjacentExperiences(exp.slug);
+---
+
+<BaseLayout title={exp.title} description={exp.summary || exp.title} image={exp.cover} ogType="article">
+  <article class="article-shell">
+    <nav class="breadcrumbs no-print" aria-label="麵包屑">
+      <a href={withBase('/')}>首頁</a><span>/</span><a href={withBase('/categories/')}>全部經歷</a>
+      {exp.breadcrumbs.map((c) => (<><span>/</span><a href={withBase(`/categories/${encodePathSegments(c.path)}/`)}>{c.label}</a></>))}
+    </nav>
+
+    <h1 style="margin:0.25rem 0 0.5rem;">{exp.title}</h1>
+    <div class="exp-meta" style="font-size:0.92rem;margin-bottom:0.75rem;">
+      {exp.date && <span>日期：{exp.date}</span>}{exp.role && <span>角色：{exp.role}</span>}
+    </div>
+
+    {exp.tags.length > 0 && (
+      <div class="tag-list" style="margin-bottom:1rem;">
+        {exp.tags.map((tag) => {
+          const baseCat = exp.categoryPath ? `/categories/${encodePathSegments(exp.categoryPath)}/` : '/categories/';
+          return <a class="tag-pill" href={`${withBase(baseCat)}?tag=${encodeURIComponent(tag)}`}>#{tag}</a>;
+        })}
+      </div>
+    )}
+
+    {exp.cover && <img class="article-cover" src={withBase(exp.cover)} alt={exp.title} />}
+    <div class="prose" set:html={html} />
+
+    <nav class="adj-nav no-print" aria-label="前後篇切換">
+      <div>{prev && <a href={withBase(`/experiences/${encodePathSegments(prev.slug)}/`)}>← {prev.title}</a>}</div>
+      <div>{next && <a href={withBase(`/experiences/${encodePathSegments(next.slug)}/`)}>{next.title} →</a>}</div>
+    </nav>
+  </article>
+</BaseLayout>

@@ -1,0 +1,22 @@
+{
+  "audio": {
+    "label": "音控",
+    "order": 1,
+    "description": "現場擴聲、PA 規劃與混音實戰紀錄。"
+  },
+  "audio/live-mix": {
+    "label": "現場混音",
+    "order": 1,
+    "description": "音樂會、講座與戶外活動混音案例。"
+  },
+  "lighting": {
+    "label": "燈光",
+    "order": 2,
+    "description": "燈光架設、DMX 控制與舞台氛圍設計。"
+  },
+  "lighting/stage-design": {
+    "label": "舞台設計",
+    "order": 1,
+    "description": "演出燈位圖規劃與節目 Cue 表紀錄。"
+  }
+}

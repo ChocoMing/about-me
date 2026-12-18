@@ -1,0 +1,53 @@
+---
+import Navbar from '../components/Navbar.astro';
+import { getSiteConfig } from '../lib/content';
+import { toAbsoluteUrl } from '../lib/paths';
+import '../styles/global.css';
+
+interface Props {
+  title?: string;
+  description?: string;
+  image?: string;
+  ogType?: 'website' | 'article';
+}
+
+const site = getSiteConfig();
+const { title, description = site.intro, image = site.defaultOgImage, ogType = 'website' } = Astro.props;
+const fullTitle = title ? `${title} | ${site.name}` : `${site.name} — ${site.tagline}`;
+const origin = Astro.site ?? site.siteUrl;
+const canonicalUrl = (() => {
+  try { return new URL(Astro.url.pathname, origin).toString(); } catch { return ''; }
+})();
+const ogImageUrl = image ? toAbsoluteUrl(image, origin) : '';
+---
+
+<!doctype html>
+<html lang="zh-Hant">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>{fullTitle}</title>
+    <meta name="description" content={description} />
+    {canonicalUrl && <link rel="canonical" href={canonicalUrl} />}
+    <meta property="og:type" content={ogType} />
+    <meta property="og:site_name" content={site.name} />
+    <meta property="og:title" content={fullTitle} />
+    <meta property="og:description" content={description} />
+    {canonicalUrl && <meta property="og:url" content={canonicalUrl} />}
+    {ogImageUrl && <meta property="og:image" content={ogImageUrl} />}
+    <meta name="twitter:card" content={ogImageUrl ? 'summary_large_image' : 'summary'} />
+    <meta name="twitter:title" content={fullTitle} />
+    <meta name="twitter:description" content={description} />
+    {ogImageUrl && <meta name="twitter:image" content={ogImageUrl} />}
+  </head>
+  <body>
+    <Navbar />
+    <main><div class="container"><slot /></div></main>
+    <footer class="site-footer">
+      <div class="container" style="display:flex;justify-content:space-between;flex-wrap:wrap;gap:0.5rem;">
+        <span>© {new Date().getFullYear()} {site.name}</span>
+        <span>{site.footerNote || '純靜態建置'}</span>
+      </div>
+    </footer>
+  </body>
+</html>

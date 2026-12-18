@@ -1,0 +1,175 @@
+---
+import { getCategoryTree, getSiteConfig, type CategoryNode } from '../lib/content';
+import { encodePathSegments, isActiveRoute, withBase } from '../lib/paths';
+
+const site = getSiteConfig();
+const categories = getCategoryTree();
+const currentPath = Astro.url.pathname;
+
+const catHref = (catPath: string) => withBase(`/categories/${encodePathSegments(catPath)}/`);
+
+function flattenSubs(nodes: CategoryNode[], level = 0): Array<{ node: CategoryNode; isSub: boolean }> {
+  const out: Array<{ node: CategoryNode; isSub: boolean }> = [];
+  for (const node of nodes) {
+    out.push({ node, isSub: level > 0 });
+    if (node.children.length > 0) out.push(...flattenSubs(node.children, level + 1));
+  }
+  return out;
+}
+---
+
+<header class="site-header">
+  <div class="container header-inner">
+    <a class="brand" href={withBase('/')}>{site.name}</a>
+
+    <nav class="desktop-nav" aria-label="主導覽">
+      <a class:list={['nav-link', { 'is-active': isActiveRoute(currentPath, withBase('/'), true) }]} href={withBase('/')}>首頁</a>
+
+      {categories.map((cat) => {
+        const href = catHref(cat.path);
+        const subs = flattenSubs(cat.children);
+        const active = isActiveRoute(currentPath, href);
+        if (subs.length === 0) {
+          return <a class:list={['nav-link', { 'is-active': active }]} href={href}>{cat.label}</a>;
+        }
+        return (
+          <div class="nav-dropdown" data-dropdown>
+            <a class:list={['nav-link', { 'is-active': active }]} href={href}>{cat.label}</a>
+            <button type="button" class="dropdown-toggle" aria-label={`展開「${cat.label}」子分類`} aria-expanded="false" data-dropdown-toggle>▾</button>
+            <div class="dropdown-menu" role="menu">
+              <a class="dropdown-item" href={href} role="menuitem">
+                <span>全部 {cat.label}</span><span class="count-badge">{cat.totalCount}</span>
+              </a>
+              {subs.map(({ node, isSub }) => (
+                <a class:list={['dropdown-item', { 'is-sub': isSub }]} href={catHref(node.path)} role="menuitem">
+                  <span>{node.label}</span><span class="count-badge">{node.totalCount}</span>
+                </a>
+              ))}
+            </div>
+          </div>
+        );
+      })}
+
+      <a class:list={['nav-link', { 'is-active': isActiveRoute(currentPath, withBase('/categories/'), true) }]} href={withBase('/categories/')}>全部經歷</a>
+      <a class:list={['nav-link', { 'is-active': isActiveRoute(currentPath, withBase('/about/')) }]} href={withBase('/about/')}>關於／聯絡</a>
+    </nav>
+
+    <button id="menu-toggle" type="button" class="hamburger-btn" aria-label="開啟選單" aria-expanded="false" aria-controls="mobile-drawer">
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">
+        <line x1="3" y1="6" x2="21" y2="6" /><line x1="3" y1="12" x2="21" y2="12" /><line x1="3" y1="18" x2="21" y2="18" />
+      </svg>
+    </button>
+  </div>
+</header>
+
+<div id="drawer-backdrop" class="drawer-backdrop" hidden></div>
+
+<aside id="mobile-drawer" class="mobile-drawer" aria-label="手機導覽選單" aria-hidden="true" hidden>
+  <div class="drawer-header">
+    <strong>{site.name}</strong>
+    <button id="drawer-close" type="button" class="drawer-close" aria-label="關閉選單">✕</button>
+  </div>
+
+  <nav class="drawer-nav" aria-label="分類與頁面">
+    <a class="drawer-link" href={withBase('/')}>首頁</a>
+    <a class="drawer-link" href={withBase('/categories/')}>全部經歷</a>
+
+    {categories.map((cat) => {
+      const subs = flattenSubs(cat.children);
+      if (subs.length === 0) {
+        return (
+          <a class="drawer-link" href={catHref(cat.path)}>
+            <span>{cat.label}</span><span class="count-badge">{cat.totalCount}</span>
+          </a>
+        );
+      }
+      return (
+        <details class="drawer-group">
+          <summary class="drawer-summary"><span>{cat.label}</span></summary>
+          <div class="drawer-sublist">
+            <a class="drawer-link" href={catHref(cat.path)}>
+              <span>查看「{cat.label}」全部</span><span class="count-badge">{cat.totalCount}</span>
+            </a>
+            {subs.map(({ node, isSub }) => (
+              <a class="drawer-link" style={isSub ? 'padding-left:1.2rem;font-size:0.9rem;' : undefined} href={catHref(node.path)}>
+                <span>{node.label}</span><span class="count-badge">{node.totalCount}</span>
+              </a>
+            ))}
+          </div>
+        </details>
+      );
+    })}
+
+    <a class="drawer-link" href={withBase('/about/')}>關於／聯絡</a>
+  </nav>
+</aside>
+
+<script>
+  const toggleBtn = document.getElementById('menu-toggle');
+  const closeBtn = document.getElementById('drawer-close');
+  const drawer = document.getElementById('mobile-drawer');
+  const backdrop = document.getElementById('drawer-backdrop');
+  const isDrawerOpen = () => drawer !== null && !drawer.hidden;
+
+  function openDrawer(): void {
+    if (!drawer || !backdrop || !toggleBtn) return;
+    drawer.hidden = false;
+    backdrop.hidden = false;
+    drawer.setAttribute('aria-hidden', 'false');
+    toggleBtn.setAttribute('aria-expanded', 'true');
+    document.body.classList.add('scroll-locked');
+    closeBtn?.focus();
+  }
+
+  function closeDrawer(restoreFocus = false): void {
+    if (!drawer || !backdrop || !toggleBtn || drawer.hidden) return;
+    drawer.hidden = true;
+    backdrop.hidden = true;
+    drawer.setAttribute('aria-hidden', 'true');
+    toggleBtn.setAttribute('aria-expanded', 'false');
+    document.body.classList.remove('scroll-locked');
+    if (restoreFocus) toggleBtn.focus();
+  }
+
+  toggleBtn?.addEventListener('click', () => (isDrawerOpen() ? closeDrawer(true) : openDrawer()));
+  closeBtn?.addEventListener('click', () => closeDrawer(true));
+  backdrop?.addEventListener('click', () => closeDrawer(true));
+  drawer?.querySelectorAll('a').forEach((link) => link.addEventListener('click', () => closeDrawer(false)));
+
+  const dropdowns = Array.from(document.querySelectorAll<HTMLElement>('[data-dropdown]'));
+  function closeDropdowns(except?: HTMLElement): void {
+    for (const dd of dropdowns) {
+      if (dd === except) continue;
+      dd.classList.remove('is-open');
+      dd.querySelector('[data-dropdown-toggle]')?.setAttribute('aria-expanded', 'false');
+    }
+  }
+
+  for (const dd of dropdowns) {
+    const btn = dd.querySelector<HTMLButtonElement>('[data-dropdown-toggle]');
+    btn?.addEventListener('click', (e) => {
+      e.stopPropagation();
+      const willOpen = !dd.classList.contains('is-open');
+      closeDropdowns(dd);
+      dd.classList.toggle('is-open', willOpen);
+      btn.setAttribute('aria-expanded', String(willOpen));
+    });
+  }
+
+  document.addEventListener('click', (e) => {
+    const target = e.target;
+    if (target instanceof Node && !dropdowns.some((dd) => dd.contains(target))) {
+      closeDropdowns();
+    }
+  });
+
+  document.addEventListener('keydown', (e) => {
+    if (e.key !== 'Escape') return;
+    if (isDrawerOpen()) closeDrawer(true);
+    else closeDropdowns();
+  });
+
+  window.matchMedia('(min-width: 901px)').addEventListener('change', (e) => {
+    if (e.matches && isDrawerOpen()) closeDrawer(false);
+  });
+</script>
