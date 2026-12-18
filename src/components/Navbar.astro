@@ -6,6 +6,10 @@ const site = getSiteConfig();
 const categories = getCategoryTree();
 const currentPath = Astro.url.pathname;
 
+// 導覽列左側與手機抽屜標題去掉開頭的 "Hello, I'm "，只顯示名字
+const greetingMatch = site.name.match(/^(Hello,?\s+I['’]?m\s+)(.+)$/i);
+const brandName = greetingMatch ? greetingMatch[2].trim() : site.name;
+
 const catHref = (catPath: string) => withBase(`/categories/${encodePathSegments(catPath)}/`);
 
 function flattenSubs(nodes: CategoryNode[], level = 0): Array<{ node: CategoryNode; isSub: boolean }> {
@@ -20,7 +24,7 @@ function flattenSubs(nodes: CategoryNode[], level = 0): Array<{ node: CategoryNo
 
 <header class="site-header">
   <div class="container header-inner">
-    <a class="brand" href={withBase('/')}>{site.name}</a>
+    <a class="brand" href={withBase('/')}>{brandName}</a>
 
     <div class="header-actions">
       <nav class="desktop-nav" aria-label="主導覽">
@@ -89,7 +93,7 @@ function flattenSubs(nodes: CategoryNode[], level = 0): Array<{ node: CategoryNo
 
 <aside id="mobile-drawer" class="mobile-drawer" aria-label="手機導覽選單" aria-hidden="true" hidden>
   <div class="drawer-header">
-    <strong>{site.name}</strong>
+    <strong>{brandName}</strong>
     <button id="drawer-close" type="button" class="drawer-close" aria-label="關閉選單">✕</button>
   </div>
 
@@ -156,14 +160,25 @@ function flattenSubs(nodes: CategoryNode[], level = 0): Array<{ node: CategoryNo
     syncThemeButton(nextTheme);
   });
 
+  const siteHeader = document.querySelector<HTMLElement>('.site-header');
+  const mobileQuery = window.matchMedia('(max-width: 900px)');
   const toggleBtn = document.getElementById('menu-toggle');
   const closeBtn = document.getElementById('drawer-close');
   const drawer = document.getElementById('mobile-drawer');
   const backdrop = document.getElementById('drawer-backdrop');
   const isDrawerOpen = () => drawer !== null && !drawer.hidden;
 
+  function showHeader(): void {
+    siteHeader?.classList.remove('is-hidden');
+  }
+
+  function hideHeader(): void {
+    siteHeader?.classList.add('is-hidden');
+  }
+
   function openDrawer(): void {
     if (!drawer || !backdrop || !toggleBtn) return;
+    showHeader();
     drawer.hidden = false;
     backdrop.hidden = false;
     drawer.setAttribute('aria-hidden', 'false');
@@ -186,6 +201,62 @@ function flattenSubs(nodes: CategoryNode[], level = 0): Array<{ node: CategoryNo
   closeBtn?.addEventListener('click', () => closeDrawer(true));
   backdrop?.addEventListener('click', () => closeDrawer(true));
   drawer?.querySelectorAll('a').forEach((link) => link.addEventListener('click', () => closeDrawer(false)));
+
+  // 手機版往下滑超過門檻時暫時隱藏頂部選單，往上滑或回到頂端時重新顯示
+  const HIDE_THRESHOLD = 96;
+  const SHOW_AT_TOP = 64;
+  const SCROLL_DELTA = 8;
+
+  function getClampedScrollY(): number {
+    const rawY = window.scrollY || 0;
+    const maxY = Math.max(0, document.documentElement.scrollHeight - window.innerHeight);
+    return Math.min(Math.max(0, rawY), maxY);
+  }
+
+  let lastScrollY = getClampedScrollY();
+  let scrollTicking = false;
+
+  function updateHeaderVisibility(): void {
+    scrollTicking = false;
+    if (!siteHeader) return;
+
+    if (!mobileQuery.matches || isDrawerOpen()) {
+      showHeader();
+      lastScrollY = getClampedScrollY();
+      return;
+    }
+
+    const currentY = getClampedScrollY();
+    if (currentY <= SHOW_AT_TOP) {
+      showHeader();
+      lastScrollY = currentY;
+      return;
+    }
+
+    const delta = currentY - lastScrollY;
+    if (Math.abs(delta) < SCROLL_DELTA) return;
+
+    if (delta > 0 && currentY > HIDE_THRESHOLD) {
+      hideHeader();
+    } else if (delta < 0) {
+      showHeader();
+    }
+
+    lastScrollY = currentY;
+  }
+
+  window.addEventListener(
+    'scroll',
+    () => {
+      if (!scrollTicking) {
+        scrollTicking = true;
+        window.requestAnimationFrame(updateHeaderVisibility);
+      }
+    },
+    { passive: true }
+  );
+
+  siteHeader?.addEventListener('focusin', () => showHeader());
 
   const dropdowns = Array.from(document.querySelectorAll<HTMLElement>('[data-dropdown]'));
   function closeDropdowns(except?: HTMLElement): void {
@@ -220,7 +291,11 @@ function flattenSubs(nodes: CategoryNode[], level = 0): Array<{ node: CategoryNo
     else closeDropdowns();
   });
 
-  window.matchMedia('(min-width: 901px)').addEventListener('change', (e) => {
-    if (e.matches && isDrawerOpen()) closeDrawer(false);
+  mobileQuery.addEventListener('change', (e) => {
+    if (!e.matches) {
+      if (isDrawerOpen()) closeDrawer(false);
+      showHeader();
+    }
+    lastScrollY = getClampedScrollY();
   });
 </script>
