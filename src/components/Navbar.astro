@@ -33,6 +33,8 @@ function flattenSubs(nodes: CategoryNode[], level = 0): Array<{ node: CategoryNo
         var prev = root.style.scrollBehavior;
         root.style.scrollBehavior = 'auto';
         window.scrollTo(0, 0);
+        root.scrollTop = 0;
+        if (document.body) document.body.scrollTop = 0;
         root.style.scrollBehavior = prev;
       }
     } catch (e) {}
@@ -106,9 +108,9 @@ function flattenSubs(nodes: CategoryNode[], level = 0): Array<{ node: CategoryNo
   </div>
 </header>
 
-<div id="drawer-backdrop" class="drawer-backdrop" aria-hidden="true"></div>
+<div id="drawer-backdrop" class="drawer-backdrop" hidden></div>
 
-<aside id="mobile-drawer" class="mobile-drawer" aria-label="手機導覽選單" aria-hidden="true">
+<aside id="mobile-drawer" class="mobile-drawer" aria-label="手機導覽選單" aria-hidden="true" hidden>
   <div class="drawer-header">
     <strong>{brandName}</strong>
     <button id="drawer-close" type="button" class="drawer-close" aria-label="關閉選單">✕</button>
@@ -149,13 +151,11 @@ function flattenSubs(nodes: CategoryNode[], level = 0): Array<{ node: CategoryNo
 </aside>
 
 <style is:global>
-  /* 關閉瀏覽器自動捲動錨定，避免手機載入時 Hero 高度計算把畫面往下拉 */
   html,
   body {
     overflow-anchor: none;
   }
 
-  /* 手機版頂部選單滑動收合過渡 */
   .site-header {
     transition:
       background-color 0.24s ease,
@@ -169,7 +169,6 @@ function flattenSubs(nodes: CategoryNode[], level = 0): Array<{ node: CategoryNo
       pointer-events: none;
     }
 
-    /* 讓首頁分類膠囊列在手機版點選燈光或 video 後依然保持置頂不消失 */
     main .floating-filter-bar[data-cat-jump-bar] {
       position: sticky;
       top: calc(var(--header-h) + 0.65rem);
@@ -199,63 +198,9 @@ function flattenSubs(nodes: CategoryNode[], level = 0): Array<{ node: CategoryNo
     }
   }
 
-  /* 手機漢堡選單背景遮罩平滑淡入／淡出 */
-  #drawer-backdrop.drawer-backdrop {
-    display: block;
-    opacity: 0;
-    visibility: hidden;
-    pointer-events: none;
-    transition:
-      opacity 0.28s ease,
-      visibility 0s linear 0.28s;
-  }
-
-  #drawer-backdrop.drawer-backdrop.is-open {
-    opacity: 1;
-    visibility: visible;
-    pointer-events: auto;
-    transition:
-      opacity 0.3s ease,
-      visibility 0s linear 0s;
-  }
-
-  /* 手機漢堡選單抽屜：維持實體不透明，從右側完整滑出與滑回 */
-  #mobile-drawer.mobile-drawer {
-    display: flex;
-    opacity: 1;
-    transform: translate3d(100%, 0, 0);
-    box-shadow: none;
-    visibility: hidden;
-    pointer-events: none;
-    transition:
-      transform 0.32s cubic-bezier(0.32, 0, 0.2, 1),
-      box-shadow 0.32s ease,
-      visibility 0s linear 0.32s;
-  }
-
-  #mobile-drawer.mobile-drawer.is-open {
-    transform: translate3d(0, 0, 0);
-    box-shadow: var(--drawer-shadow);
-    visibility: visible;
-    pointer-events: auto;
-    transition:
-      transform 0.38s cubic-bezier(0.22, 1, 0.36, 1),
-      box-shadow 0.38s ease,
-      visibility 0s linear 0s;
-  }
-
   @media (prefers-reduced-motion: reduce) {
-    #drawer-backdrop.drawer-backdrop,
-    #mobile-drawer.mobile-drawer,
     main .floating-filter-bar[data-cat-jump-bar] {
       transition: none !important;
-    }
-  }
-
-  @media print {
-    #drawer-backdrop.drawer-backdrop,
-    #mobile-drawer.mobile-drawer {
-      display: none !important;
     }
   }
 </style>
@@ -300,14 +245,13 @@ function flattenSubs(nodes: CategoryNode[], level = 0): Array<{ node: CategoryNo
   const drawer = document.getElementById('mobile-drawer');
   const backdrop = document.getElementById('drawer-backdrop');
 
-  // 初始設為 inert，避免鍵盤 Tab 誤跳進隱藏中的抽屜
-  drawer?.setAttribute('inert', '');
-  backdrop?.setAttribute('inert', '');
+  const DRAWER_OPEN_MS = 320;
+  const DRAWER_CLOSE_MS = 260;
 
   let drawerOpenState = false;
-  let drawerCloseTimer = 0;
-  let drawerFocusTimer = 0;
-  let drawerOpenRaf = 0;
+  let drawerAnim: Animation | null = null;
+  let backdropAnim: Animation | null = null;
+  let drawerFallbackTimer = 0;
   let lastScrollY = 0;
   let scrollTicking = false;
   let userInteractedScroll = false;
@@ -324,13 +268,12 @@ function flattenSubs(nodes: CategoryNode[], level = 0): Array<{ node: CategoryNo
     document.body.classList.add('header-is-hidden');
   }
 
-  // 若使用者尚未手動捲動且網址沒有 #錨點，確保載入完成後停在最上方
+  // 僅在使用者真正滑動／捲動／按鍵後才解除置頂鎖定
   const markUserScrolled = () => {
     userInteractedScroll = true;
   };
-  window.addEventListener('touchstart', markUserScrolled, { once: true, passive: true });
+  window.addEventListener('touchmove', markUserScrolled, { once: true, passive: true });
   window.addEventListener('wheel', markUserScrolled, { once: true, passive: true });
-  window.addEventListener('pointerdown', markUserScrolled, { once: true, passive: true });
   window.addEventListener('keydown', markUserScrolled, { once: true, passive: true });
 
   function forceScrollTopIfIdle(): void {
@@ -339,15 +282,19 @@ function flattenSubs(nodes: CategoryNode[], level = 0): Array<{ node: CategoryNo
     const prev = root.style.scrollBehavior;
     root.style.scrollBehavior = 'auto';
     window.scrollTo(0, 0);
+    root.scrollTop = 0;
+    document.body.scrollTop = 0;
     root.style.scrollBehavior = prev;
     lastScrollY = 0;
     showHeader();
   }
 
   forceScrollTopIfIdle();
+  window.addEventListener('DOMContentLoaded', forceScrollTopIfIdle);
   window.addEventListener('load', () => {
     forceScrollTopIfIdle();
     window.requestAnimationFrame(forceScrollTopIfIdle);
+    window.setTimeout(forceScrollTopIfIdle, 250);
   });
   window.addEventListener('pageshow', () => {
     forceScrollTopIfIdle();
@@ -371,78 +318,142 @@ function flattenSubs(nodes: CategoryNode[], level = 0): Array<{ node: CategoryNo
     });
   });
 
-  function clearDrawerTimers(): void {
-    if (drawerCloseTimer) {
-      window.clearTimeout(drawerCloseTimer);
-      drawerCloseTimer = 0;
+  function cancelDrawerAnimations(): void {
+    if (drawerFallbackTimer) {
+      window.clearTimeout(drawerFallbackTimer);
+      drawerFallbackTimer = 0;
     }
-    if (drawerFocusTimer) {
-      window.clearTimeout(drawerFocusTimer);
-      drawerFocusTimer = 0;
+    if (drawerAnim) {
+      drawerAnim.onfinish = null;
+      drawerAnim.cancel();
+      drawerAnim = null;
     }
-    if (drawerOpenRaf) {
-      window.cancelAnimationFrame(drawerOpenRaf);
-      drawerOpenRaf = 0;
+    if (backdropAnim) {
+      backdropAnim.onfinish = null;
+      backdropAnim.cancel();
+      backdropAnim = null;
     }
+  }
+
+  function getCurrentTranslateX(el: HTMLElement, fallback: string): string {
+    const raw = getComputedStyle(el).transform;
+    if (!raw || raw === 'none') return 'translateX(0px)';
+    const m3d = raw.match(/matrix3d\(([^)]+)\)/);
+    if (m3d) {
+      const parts = m3d[1].split(',').map((v) => parseFloat(v.trim()));
+      if (parts.length === 16 && Number.isFinite(parts[12])) {
+        return `translateX(${parts[12]}px)`;
+      }
+    }
+    const m2d = raw.match(/matrix\(([^)]+)\)/);
+    if (m2d) {
+      const parts = m2d[1].split(',').map((v) => parseFloat(v.trim()));
+      if (parts.length === 6 && Number.isFinite(parts[4])) {
+        return `translateX(${parts[4]}px)`;
+      }
+    }
+    return fallback;
   }
 
   function openDrawer(): void {
     if (!drawer || !backdrop || !toggleBtn || drawerOpenState) return;
+    const wasHidden = drawer.hidden;
+    const startX = wasHidden ? 'translateX(100%)' : getCurrentTranslateX(drawer, 'translateX(100%)');
+    const parsedOpacity = wasHidden ? 0 : parseFloat(getComputedStyle(backdrop).opacity);
+    const startOpacity = Number.isFinite(parsedOpacity) ? parsedOpacity : 0;
+
     drawerOpenState = true;
-    clearDrawerTimers();
+    cancelDrawerAnimations();
     showHeader();
 
-    backdrop.removeAttribute('inert');
-    drawer.removeAttribute('inert');
-    backdrop.style.visibility = 'visible';
-    drawer.style.visibility = 'visible';
-    // 先強制瀏覽器提交右側起點狀態，確保每次點開都有完整滑入動畫
-    void drawer.offsetWidth;
-
-    drawerOpenRaf = window.requestAnimationFrame(() => {
-      drawerOpenRaf = 0;
-      backdrop.classList.add('is-open');
-      drawer.classList.add('is-open');
-    });
-
+    backdrop.hidden = false;
+    drawer.hidden = false;
     drawer.setAttribute('aria-hidden', 'false');
     toggleBtn.setAttribute('aria-expanded', 'true');
     document.body.classList.add('scroll-locked');
 
-    const focusDelay = reducedMotionQuery.matches ? 0 : 400;
-    drawerFocusTimer = window.setTimeout(() => {
-      drawerFocusTimer = 0;
-      if (drawerOpenState) {
-        closeBtn?.focus({ preventScroll: true });
-      }
-    }, focusDelay);
+    if (reducedMotionQuery.matches || typeof drawer.animate !== 'function') {
+      drawer.style.transform = 'translateX(0px)';
+      backdrop.style.opacity = '1';
+      closeBtn?.focus({ preventScroll: true });
+      return;
+    }
+
+    drawer.style.willChange = 'transform';
+    backdrop.style.willChange = 'opacity';
+    drawer.style.transform = startX;
+    backdrop.style.opacity = String(startOpacity);
+    void drawer.offsetWidth;
+
+    const finishOpen = () => {
+      if (!drawerOpenState) return;
+      drawer.style.transform = 'translateX(0px)';
+      backdrop.style.opacity = '1';
+      drawer.style.willChange = '';
+      backdrop.style.willChange = '';
+      cancelDrawerAnimations();
+      closeBtn?.focus({ preventScroll: true });
+    };
+
+    backdropAnim = backdrop.animate(
+      [{ opacity: startOpacity }, { opacity: 1 }],
+      { duration: DRAWER_OPEN_MS, easing: 'ease-out', fill: 'forwards' }
+    );
+    drawerAnim = drawer.animate(
+      [{ transform: startX }, { transform: 'translateX(0px)' }],
+      { duration: DRAWER_OPEN_MS, easing: 'cubic-bezier(0.22, 1, 0.36, 1)', fill: 'forwards' }
+    );
+    drawerAnim.onfinish = finishOpen;
+    drawerFallbackTimer = window.setTimeout(finishOpen, DRAWER_OPEN_MS + 80);
   }
 
   function closeDrawer(restoreFocus = false): void {
     if (!drawer || !backdrop || !toggleBtn || !drawerOpenState) return;
-    drawerOpenState = false;
-    clearDrawerTimers();
+    const startX = getCurrentTranslateX(drawer, 'translateX(0px)');
+    const parsedOpacity = parseFloat(getComputedStyle(backdrop).opacity);
+    const startOpacity = Number.isFinite(parsedOpacity) ? parsedOpacity : 1;
 
-    backdrop.classList.remove('is-open');
-    drawer.classList.remove('is-open');
+    drawerOpenState = false;
+    cancelDrawerAnimations();
+
     drawer.setAttribute('aria-hidden', 'true');
     toggleBtn.setAttribute('aria-expanded', 'false');
     document.body.classList.remove('scroll-locked');
 
-    if (restoreFocus) {
-      toggleBtn.focus({ preventScroll: true });
+    const finishClose = () => {
+      if (drawerOpenState) return;
+      drawer.hidden = true;
+      backdrop.hidden = true;
+      drawer.style.transform = '';
+      backdrop.style.opacity = '';
+      drawer.style.willChange = '';
+      backdrop.style.willChange = '';
+      cancelDrawerAnimations();
+      if (restoreFocus) {
+        toggleBtn.focus({ preventScroll: true });
+      }
+    };
+
+    if (reducedMotionQuery.matches || typeof drawer.animate !== 'function') {
+      finishClose();
+      return;
     }
 
-    const closeDelay = reducedMotionQuery.matches ? 0 : 340;
-    drawerCloseTimer = window.setTimeout(() => {
-      drawerCloseTimer = 0;
-      if (!drawerOpenState) {
-        drawer.style.visibility = '';
-        backdrop.style.visibility = '';
-        drawer.setAttribute('inert', '');
-        backdrop.setAttribute('inert', '');
-      }
-    }, closeDelay);
+    drawer.style.willChange = 'transform';
+    backdrop.style.willChange = 'opacity';
+    drawer.style.transform = startX;
+    backdrop.style.opacity = String(startOpacity);
+
+    backdropAnim = backdrop.animate(
+      [{ opacity: startOpacity }, { opacity: 0 }],
+      { duration: DRAWER_CLOSE_MS, easing: 'ease-in', fill: 'forwards' }
+    );
+    drawerAnim = drawer.animate(
+      [{ transform: startX }, { transform: 'translateX(100%)' }],
+      { duration: DRAWER_CLOSE_MS, easing: 'cubic-bezier(0.32, 0, 0.67, 0)', fill: 'forwards' }
+    );
+    drawerAnim.onfinish = finishClose;
+    drawerFallbackTimer = window.setTimeout(finishClose, DRAWER_CLOSE_MS + 80);
   }
 
   toggleBtn?.addEventListener('click', () => (isDrawerOpen() ? closeDrawer(true) : openDrawer()));
