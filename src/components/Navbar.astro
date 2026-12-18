@@ -6,8 +6,8 @@ const site = getSiteConfig();
 const categories = getCategoryTree();
 const currentPath = Astro.url.pathname;
 
-// 導覽列左側與手機抽屜標題去掉開頭的 "Hello, I'm "，只顯示名字
-const greetingMatch = site.name.match(/^(Hello,?\s+I['’]?m\s+)(.+)$/i);
+// 導覽列左側與手機抽屜標題去掉開頭的 "This is " 或 "Hello, I'm "，只顯示名字
+const greetingMatch = site.name.match(/^(This\s+is\s+|Hello,?\s+I['’]?m\s+)(.+)$/i);
 const brandName = greetingMatch ? greetingMatch[2].trim() : site.name;
 
 const catHref = (catPath: string) => withBase(`/categories/${encodePathSegments(catPath)}/`);
