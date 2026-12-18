@@ -13,7 +13,9 @@ interface Props {
 
 const site = getSiteConfig();
 const { title, description = site.intro, image = site.defaultOgImage, ogType = 'website' } = Astro.props;
-const fullTitle = title ? `${title} | ${site.name}` : `${site.name} — ${site.tagline}`;
+const greetingMatch = site.name.match(/^(Hello,?\s+I['’]?m\s+)(.+)$/i);
+const brandName = greetingMatch ? greetingMatch[2].trim() : site.name;
+const fullTitle = title ? `${title} | ${brandName}` : brandName;
 const origin = Astro.site ?? site.siteUrl;
 const canonicalUrl = (() => {
   try { return new URL(Astro.url.pathname, origin).toString(); } catch { return ''; }
@@ -46,7 +48,7 @@ const ogImageUrl = image ? toAbsoluteUrl(image, origin) : '';
     <meta name="description" content={description} />
     {canonicalUrl && <link rel="canonical" href={canonicalUrl} />}
     <meta property="og:type" content={ogType} />
-    <meta property="og:site_name" content={site.name} />
+    <meta property="og:site_name" content={brandName} />
     <meta property="og:title" content={fullTitle} />
     <meta property="og:description" content={description} />
     {canonicalUrl && <meta property="og:url" content={canonicalUrl} />}
@@ -67,7 +69,7 @@ const ogImageUrl = image ? toAbsoluteUrl(image, origin) : '';
     <main><div class="container"><slot /></div></main>
     <footer class="site-footer">
       <div class="container footer-inner">
-        <span>© {new Date().getFullYear()} {site.name}</span>
+        <span>© {new Date().getFullYear()} {brandName}</span>
         <span>{site.footerNote || '純靜態建置'}</span>
       </div>
     </footer>
