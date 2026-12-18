@@ -16,7 +16,7 @@ const greetingMatch = site.name.match(/^(This\s+is\s+|Hello,?\s+I['’]?m\s+)(.+
 const heroGreeting = greetingMatch ? greetingMatch[1] : '';
 const heroDisplayName = greetingMatch ? greetingMatch[2] : site.name;
 
-// 跑馬燈輪播項目（維持 3 項可直接搭配 CSS keyframes；要改文字直接改這裡）
+// 跑馬燈輪播項目（要改文字直接改這裡；會自動在尾端補上第 1 項做無縫循環）
 const focusItems = ['活動音控', '現場視訊', '線上直播'];
 
 // 首頁已有動態「我專注於…」，自動移除 intro 開頭重複的「專注於…，」句段
@@ -40,8 +40,8 @@ const heroNote = site.intro.replace(/^專注於[^，,]*[，,]\s*/, '').trim();
         <p class="hero-focus">
           <span>我專注於</span>
           <span class="focus-marquee-static text-gradient-orange">{focusItems.join('、')}</span>
-          <span class="focus-marquee-window" aria-hidden="true">
-            <span class="focus-marquee-track">
+          <span class="focus-marquee-window" aria-hidden="true" data-focus-window>
+            <span class="focus-marquee-track" data-focus-track>
               {focusItems.map((item) => (
                 <span class="focus-marquee-item">{item}</span>
               ))}
@@ -193,6 +193,74 @@ const heroNote = site.intro.replace(/^專注於[^，,]*[，,]\s*/, '').trim();
     margin-inline: auto;
   }
 
+  /* 固定首頁按鈕精巧尺寸 */
+  .hero.hero--expandable .btn-row {
+    gap: 0.65rem;
+  }
+
+  .hero.hero--expandable .btn {
+    font-size: 0.88rem;
+    padding: 0.52rem 1.12rem;
+    min-height: 0;
+  }
+
+  /* 確保跑馬燈底線維持移除，並改用純百分比安全動畫作為無 JS 回退 */
+  .hero.hero--expandable .focus-marquee-window::after {
+    display: none;
+  }
+
+  .hero.hero--expandable .focus-marquee-window {
+    --focus-h: 1.58em;
+    height: var(--focus-h);
+    line-height: var(--focus-h);
+  }
+
+  .hero.hero--expandable .focus-marquee-track {
+    height: 400%;
+    will-change: auto;
+    animation: focus-roll-safe 6s infinite;
+  }
+
+  .hero.hero--expandable .focus-marquee-track.is-js-marquee {
+    animation: none !important;
+    transition: none !important;
+    height: auto;
+    transform: translate3d(0, 0, 0);
+  }
+
+  .hero.hero--expandable .focus-marquee-item {
+    flex: 0 0 25%;
+    height: 25%;
+    line-height: var(--focus-h);
+  }
+
+  .hero.hero--expandable .focus-marquee-track.is-js-marquee .focus-marquee-item {
+    flex: 0 0 var(--focus-h);
+    height: var(--focus-h);
+    line-height: var(--focus-h);
+  }
+
+  @keyframes focus-roll-safe {
+    0%,
+    27.5% {
+      transform: translate3d(0, 0%, 0);
+      animation-timing-function: cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    33.33%,
+    60.83% {
+      transform: translate3d(0, -25%, 0);
+      animation-timing-function: cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    66.67%,
+    94.17% {
+      transform: translate3d(0, -50%, 0);
+      animation-timing-function: cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    100% {
+      transform: translate3d(0, -75%, 0);
+    }
+  }
+
   .hero-scroll-cue {
     position: absolute;
     left: 50%;
@@ -236,7 +304,8 @@ const heroNote = site.intro.replace(/^專注於[^，,]*[，,]\s*/, '').trim();
     }
 
     .hero.hero--expandable::after,
-    .hero-scroll-cue {
+    .hero-scroll-cue,
+    .hero.hero--expandable .focus-marquee-window {
       display: none !important;
     }
   }
@@ -259,13 +328,129 @@ const heroNote = site.intro.replace(/^專注於[^，,]*[，,]\s*/, '').trim();
     }
 
     .hero.hero--expandable::after,
-    .hero-scroll-cue {
+    .hero-scroll-cue,
+    .hero.hero--expandable .focus-marquee-window {
       display: none !important;
     }
   }
 </style>
 
 <script>
+  const reducedMotionQuery = window.matchMedia('(prefers-reduced-motion: reduce)');
+
+  // --- 跑馬燈 JS 像素級同步控制器（避免字體縮放或進入全螢幕時 CSS 動畫卡在舊高度） ---
+  const focusWindow = document.querySelector<HTMLElement>('[data-focus-window]');
+  const focusTrack = document.querySelector<HTMLElement>('[data-focus-track]');
+  const FOCUS_LINE_RATIO = 1.58;
+  const HOLD_MS = 1650;
+  const SLIDE_MS = 350;
+  const STEP_MS = HOLD_MS + SLIDE_MS;
+  const realMarqueeCount = focusTrack ? Math.max(1, focusTrack.children.length - 1) : 1;
+  const cycleMs = STEP_MS * realMarqueeCount;
+
+  function createCubicBezier(x1: number, y1: number, x2: number, y2: number) {
+    const sampleX = (t: number) =>
+      ((1 - 3 * x2 + 3 * x1) * t + (3 * x2 - 6 * x1)) * t * t + 3 * x1 * t;
+    const sampleY = (t: number) =>
+      ((1 - 3 * y2 + 3 * y1) * t + (3 * y2 - 6 * y1)) * t * t + 3 * y1 * t;
+
+    return (x: number): number => {
+      if (x <= 0) return 0;
+      if (x >= 1) return 1;
+      let lo = 0;
+      let hi = 1;
+      for (let i = 0; i < 12; i += 1) {
+        const mid = (lo + hi) * 0.5;
+        if (sampleX(mid) < x) lo = mid;
+        else hi = mid;
+      }
+      return sampleY((lo + hi) * 0.5);
+    };
+  }
+
+  const easeOutSmooth = createCubicBezier(0.22, 1, 0.36, 1);
+  let marqueeStepH = 0;
+  let marqueeOffset = 0;
+  let marqueeStart = performance.now();
+  let marqueePausedElapsed = 0;
+  let marqueeRafId = 0;
+  let marqueeActive = false;
+
+  function getMarqueeOffset(elapsed: number): number {
+    const t = ((elapsed % cycleMs) + cycleMs) % cycleMs;
+    const idx = Math.floor(t / STEP_MS);
+    const local = t - idx * STEP_MS;
+    if (local <= HOLD_MS) return idx;
+    const u = (local - HOLD_MS) / SLIDE_MS;
+    const pos = idx + easeOutSmooth(u);
+    return pos >= realMarqueeCount ? 0 : pos;
+  }
+
+  function renderMarqueeTransform(): void {
+    if (!focusTrack || !marqueeActive || marqueeStepH <= 0) return;
+    focusTrack.style.transform = `translate3d(0, ${(-marqueeOffset * marqueeStepH).toFixed(2)}px, 0)`;
+  }
+
+  function setMarqueeFontSize(fontSizePx: number, snapPx = false): void {
+    if (!focusWindow || !focusTrack || !marqueeActive || fontSizePx <= 0) return;
+    const rawH = fontSizePx * FOCUS_LINE_RATIO;
+    marqueeStepH = snapPx ? Math.round(rawH) : rawH;
+    focusWindow.style.setProperty('--focus-h', `${marqueeStepH.toFixed(2)}px`);
+    renderMarqueeTransform();
+  }
+
+  function tickMarquee(now: number): void {
+    marqueeRafId = 0;
+    if (!marqueeActive || document.hidden) return;
+    marqueeOffset = getMarqueeOffset(now - marqueeStart);
+    renderMarqueeTransform();
+    marqueeRafId = window.requestAnimationFrame(tickMarquee);
+  }
+
+  function syncMarqueeMode(): void {
+    if (!focusWindow || !focusTrack) return;
+
+    if (reducedMotionQuery.matches) {
+      marqueeActive = false;
+      if (marqueeRafId) {
+        window.cancelAnimationFrame(marqueeRafId);
+        marqueeRafId = 0;
+      }
+      focusTrack.classList.remove('is-js-marquee');
+      focusTrack.style.transform = '';
+      focusWindow.style.removeProperty('--focus-h');
+      return;
+    }
+
+    if (!marqueeActive) {
+      marqueeActive = true;
+      focusTrack.classList.add('is-js-marquee');
+      marqueeStart = performance.now() - marqueePausedElapsed;
+    }
+
+    if (!document.hidden && !marqueeRafId) {
+      marqueeRafId = window.requestAnimationFrame(tickMarquee);
+    }
+  }
+
+  document.addEventListener('visibilitychange', () => {
+    if (!marqueeActive) return;
+    if (document.hidden) {
+      marqueePausedElapsed = (performance.now() - marqueeStart) % cycleMs;
+      if (marqueeRafId) {
+        window.cancelAnimationFrame(marqueeRafId);
+        marqueeRafId = 0;
+      }
+    } else {
+      marqueeStart = performance.now() - marqueePausedElapsed;
+      marqueeOffset = getMarqueeOffset(marqueePausedElapsed);
+      renderMarqueeTransform();
+      if (!marqueeRafId) {
+        marqueeRafId = window.requestAnimationFrame(tickMarquee);
+      }
+    }
+  });
+
   // --- 首頁全螢幕 Hero 隨捲動等比例縮回卡片 ---
   const stage = document.querySelector<HTMLElement>('[data-hero-stage]');
   const hero = document.querySelector<HTMLElement>('[data-hero-card]');
@@ -277,18 +462,6 @@ const heroNote = site.intro.replace(/^專注於[^，,]*[，,]\s*/, '').trim();
     const heading = heroContent.querySelector<HTMLElement>('h1');
     const focus = heroContent.querySelector<HTMLElement>('.hero-focus');
     const intro = heroContent.querySelector<HTMLElement>('.hero-intro');
-    const btnRow = heroContent.querySelector<HTMLElement>('.btn-row');
-    const buttons = Array.from(heroContent.querySelectorAll<HTMLElement>('.btn'));
-    const reducedMotionQuery = window.matchMedia('(prefers-reduced-motion: reduce)');
-
-    interface BtnBase {
-      fs: number;
-      pt: number;
-      pr: number;
-      pb: number;
-      pl: number;
-      minH: number;
-    }
 
     interface HeroMetrics {
       headerH: number;
@@ -315,8 +488,6 @@ const heroNote = site.intro.replace(/^專注於[^，,]*[，,]\s*/, '').trim();
       focusMb: number;
       introFs: number;
       introMb: number;
-      btnGap: number;
-      btnBases: BtnBase[];
     }
 
     const lerp = (a: number, b: number, t: number) => a + (b - a) * t;
@@ -361,17 +532,6 @@ const heroNote = site.intro.replace(/^專注於[^，,]*[，,]\s*/, '').trim();
       if (intro) {
         intro.style.fontSize = '';
         intro.style.marginBottom = '';
-      }
-      if (btnRow) {
-        btnRow.style.gap = '';
-      }
-      for (const btn of buttons) {
-        btn.style.fontSize = '';
-        btn.style.paddingTop = '';
-        btn.style.paddingRight = '';
-        btn.style.paddingBottom = '';
-        btn.style.paddingLeft = '';
-        btn.style.minHeight = '';
       }
       if (scrollCue) {
         scrollCue.style.opacity = '';
@@ -420,25 +580,15 @@ const heroNote = site.intro.replace(/^專注於[^，,]*[，,]\s*/, '').trim();
         heading.style.marginBottom = `${(m.headingMb * s).toFixed(2)}px`;
       }
       if (focus) {
-        focus.style.fontSize = `${(m.focusFs * s).toFixed(2)}px`;
+        const curFocusFs = m.focusFs * s;
+        focus.style.fontSize = `${curFocusFs.toFixed(2)}px`;
         focus.style.marginBottom = `${(m.focusMb * s).toFixed(2)}px`;
+        setMarqueeFontSize(curFocusFs, p === 0 || p === 1);
       }
       if (intro) {
         intro.style.fontSize = `${(m.introFs * s).toFixed(2)}px`;
         intro.style.marginBottom = `${(m.introMb * s).toFixed(2)}px`;
       }
-      if (btnRow) {
-        btnRow.style.gap = `${(m.btnGap * s).toFixed(2)}px`;
-      }
-      buttons.forEach((btn, i) => {
-        const b = m.btnBases[i];
-        btn.style.fontSize = `${(b.fs * s).toFixed(2)}px`;
-        btn.style.paddingTop = `${(b.pt * s).toFixed(2)}px`;
-        btn.style.paddingRight = `${(b.pr * s).toFixed(2)}px`;
-        btn.style.paddingBottom = `${(b.pb * s).toFixed(2)}px`;
-        btn.style.paddingLeft = `${(b.pl * s).toFixed(2)}px`;
-        if (b.minH > 0) btn.style.minHeight = `${(b.minH * s).toFixed(2)}px`;
-      });
 
       if (scrollCue) {
         scrollCue.style.opacity = String(Math.max(0, 1 - p * 6));
@@ -449,6 +599,8 @@ const heroNote = site.intro.replace(/^專注於[^，,]*[，,]\s*/, '').trim();
       lastVpW = document.documentElement.clientWidth;
       lastVpH = window.innerHeight;
       lastP = -1;
+
+      syncMarqueeMode();
 
       if (reducedMotionQuery.matches) {
         active = false;
@@ -474,8 +626,6 @@ const heroNote = site.intro.replace(/^專注於[^，,]*[，,]\s*/, '').trim();
 
       const stageRect = stage!.getBoundingClientRect();
       const restW = stageRect.width;
-      const heroRect = hero!.getBoundingClientRect();
-      const restH = heroRect.height;
       const heroCS = getComputedStyle(hero!);
 
       const restPadTop = parseFloat(heroCS.paddingTop) || 40;
@@ -485,142 +635,16 @@ const heroNote = site.intro.replace(/^專注於[^，,]*[，,]\s*/, '').trim();
       const restRadius = parseFloat(heroCS.borderTopLeftRadius) || 24;
       const restContentMaxW = Math.max(180, restW - restPadLeft - restPadRight);
 
-      // 量測文字與按鈕原始基準大小
+      // 量測文字原始基準大小，並同步基準跑馬燈高度
       const ebCS = eyebrow ? getComputedStyle(eyebrow) : null;
       const h1CS = heading ? getComputedStyle(heading) : null;
       const fcCS = focus ? getComputedStyle(focus) : null;
       const inCS = intro ? getComputedStyle(intro) : null;
-      const brCS = btnRow ? getComputedStyle(btnRow) : null;
+      const baseFocusFs = fcCS ? parseFloat(fcCS.fontSize) || 24 : 24;
+      setMarqueeFontSize(baseFocusFs, true);
 
-      const btnBases: BtnBase[] = buttons.map((btn) => {
-        const cs = getComputedStyle(btn);
-        return {
-          fs: parseFloat(cs.fontSize) || 15,
-          pt: parseFloat(cs.paddingTop) || 10,
-          pr: parseFloat(cs.paddingRight) || 20,
-          pb: parseFloat(cs.paddingBottom) || 10,
-          pl: parseFloat(cs.paddingLeft) || 20,
-          minH: parseFloat(cs.minHeight) || 0,
-        };
-      });
-
+      const heroRect = hero!.getBoundingClientRect();
+      const restH = heroRect.height;
       const contentH = heroContent!.getBoundingClientRect().height;
       // 以 fit-content 取得最寬實際文字寬度，避免把右側留白算進去
-      heroContent!.style.width = 'fit-content';
-      const naturalW = Math.min(restContentMaxW, Math.max(200, heroContent!.getBoundingClientRect().width));
-      heroContent!.style.width = '';
-
-      hero!.classList.remove('is-measuring');
-
-      const fullH = Math.max(0, vpH - headerH);
-      const scrollDist = fullH - restH - restTopGap;
-
-      // 視窗太矮時不強行撐開，直接顯示原本卡片尺寸以免文字被裁切
-      if (scrollDist < 120) {
-        active = false;
-        metrics = null;
-        clearInlineStyles();
-        hero!.classList.remove('is-ready');
-        hero!.classList.add('is-static');
-        stage!.classList.add('is-static');
-        return;
-      }
-
-      const expandedPadX = vpW <= 640 ? Math.max(24, restPadLeft) : Math.max(restPadLeft, Math.min(vpW * 0.08, 120));
-      const vertMargin = vpW <= 640 ? 72 : Math.max(108, fullH * 0.14);
-      const availW = Math.max(200, vpW - expandedPadX * 2);
-      const availH = Math.max(160, fullH - vertMargin);
-
-      const targetCap = vpW >= 1400 ? 1.85 : vpW >= 1024 ? 1.65 : vpW >= 640 ? 1.45 : 1.32;
-      const maxScale = Math.max(1, Math.min(targetCap, availW / naturalW, availH / Math.max(120, contentH)));
-      const expandedContentMaxW = Math.min(availW, Math.max(restContentMaxW, naturalW * maxScale + 12));
-
-      metrics = {
-        headerH,
-        restTopGap,
-        vpW,
-        fullH,
-        restW,
-        restH,
-        scrollDist,
-        restPadTop,
-        restPadRight,
-        restPadBottom,
-        restPadLeft,
-        expandedPadX,
-        restContentMaxW,
-        expandedContentMaxW,
-        restRadius,
-        maxScale,
-        eyebrowFs: ebCS ? parseFloat(ebCS.fontSize) || 14.7 : 14.7,
-        eyebrowMb: ebCS ? parseFloat(ebCS.marginBottom) || 10 : 10,
-        headingFs: h1CS ? parseFloat(h1CS.fontSize) || 48 : 48,
-        headingMb: h1CS ? parseFloat(h1CS.marginBottom) || 15 : 15,
-        focusFs: fcCS ? parseFloat(fcCS.fontSize) || 24 : 24,
-        focusMb: fcCS ? parseFloat(fcCS.marginBottom) || 14 : 14,
-        introFs: inCS ? parseFloat(inCS.fontSize) || 17 : 17,
-        introMb: inCS ? parseFloat(inCS.marginBottom) || 28 : 28,
-        btnGap: brCS ? parseFloat(brCS.columnGap || brCS.gap) || 12 : 12,
-        btnBases,
-      };
-
-      active = true;
-      stage!.style.marginTop = `-${restTopGap}px`;
-      stage!.style.height = `${fullH}px`;
-      stage!.style.minHeight = '0';
-      hero!.classList.add('is-ready');
-      applyProgress(true);
-    }
-
-    function scheduleUpdate(): void {
-      if (rafId) return;
-      rafId = window.requestAnimationFrame(() => {
-        rafId = 0;
-        applyProgress();
-      });
-    }
-
-    measure();
-    window.addEventListener('scroll', scheduleUpdate, { passive: true });
-    window.addEventListener('resize', () => {
-      const curW = document.documentElement.clientWidth;
-      const curH = window.innerHeight;
-      const isMobile = curW <= 900;
-      // 手機版忽略網址列收合造成的微小高度變化，避免捲動時跳動
-      if (curW !== lastVpW || (!isMobile && Math.abs(curH - lastVpH) > 2) || (isMobile && Math.abs(curH - lastVpH) > 140)) {
-        measure();
-      }
-    });
-    reducedMotionQuery.addEventListener('change', measure);
-    if (document.fonts?.ready) {
-      document.fonts.ready.then(() => measure());
-    }
-  }
-
-  // --- 分類快速跳轉列高光 ---
-  const jumpBar = document.querySelector<HTMLElement>('[data-cat-jump-bar]');
-  if (jumpBar && 'IntersectionObserver' in window) {
-    const pills = Array.from(jumpBar.querySelectorAll<HTMLAnchorElement>('[data-target-id]'));
-    const sections = pills
-      .map((pill) => document.getElementById(pill.dataset.targetId || ''))
-      .filter((el): el is HTMLElement => el !== null);
-
-    const setActive = (id: string) => {
-      for (const pill of pills) {
-        pill.classList.toggle('is-active', pill.dataset.targetId === id);
-      }
-    };
-
-    const observer = new IntersectionObserver(
-      (entries) => {
-        const visible = entries
-          .filter((entry) => entry.isIntersecting)
-          .sort((a, b) => a.boundingClientRect.top - b.boundingClientRect.top);
-        if (visible[0]?.target.id) setActive(visible[0].target.id);
-      },
-      { rootMargin: '-22% 0px -60% 0px', threshold: 0 }
-    );
-
-    for (const section of sections) observer.observe(section);
-  }
-</script>
+      heroContent!.style
