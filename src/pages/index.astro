@@ -19,6 +19,9 @@ const heroDisplayName = greetingMatch ? greetingMatch[2] : site.name;
 // 輪播項目（要增減或改文字直接改這裡，任何數量都會自動置中與循環）
 const focusItems = ['活動音控', '現場視訊', '線上直播'];
 
+// 首頁背景圖片路徑（把圖二放到 public/images/hero-bg.jpg；若改檔名直接改這裡）
+const heroBgSrc = withBase('/images/hero-bg.jpg');
+
 // 首頁已有動態「我專注於…」，自動移除 intro 開頭重複的「專注於…，」句段
 // SEO meta 與「關於／聯絡」頁仍會保留完整 site.intro
 const heroNote = site.intro.replace(/^專注於[^，,]*[，,]\s*/, '').trim();
@@ -26,7 +29,19 @@ const heroNote = site.intro.replace(/^專注於[^，,]*[，,]\s*/, '').trim();
 
 <BaseLayout>
   <div class="hero-scroll-stage" data-hero-stage>
-    <section class="hero hero--expandable" aria-label="自我介紹" data-hero-card>
+    <section class="hero hero--expandable hero--has-bg" aria-label="自我介紹" data-hero-card>
+      <div class="hero-bg-layer no-print" aria-hidden="true">
+        <img
+          class="hero-bg-img"
+          src={heroBgSrc}
+          alt=""
+          loading="eager"
+          decoding="async"
+          fetchpriority="high"
+        />
+        <div class="hero-bg-scrim"></div>
+      </div>
+
       <div class="hero-content" data-hero-content>
         <p class="hero-eyebrow">{site.tagline}</p>
         <h1>
@@ -134,7 +149,92 @@ const heroNote = site.intro.replace(/^專注於[^，,]*[，,]\s*/, '').trim();
     border: 1px solid transparent;
     border-radius: 0;
     box-shadow: none;
-    background: var(--surface);
+    background: #0D0D10;
+  }
+
+  /* 背景圖片與降低亮度遮罩（獨立一層並繼承圓角，不會裁掉卡片外框陰影） */
+  .hero-bg-layer {
+    position: absolute;
+    inset: 0;
+    z-index: 0;
+    border-radius: inherit;
+    overflow: hidden;
+    pointer-events: none;
+    background: #0D0D10;
+  }
+
+  .hero-bg-img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: 65% 30%;
+    /* 亮度可調：越小越暗（建議 0.45–0.70） */
+    filter: brightness(0.58) saturate(0.92);
+    display: block;
+  }
+
+  /* 漸層暗化遮罩：左側文字區較暗確保清楚閱讀，右側適度保留人物與設備 */
+  .hero-bg-scrim {
+    position: absolute;
+    inset: 0;
+    background:
+      linear-gradient(
+        180deg,
+        rgba(13, 13, 16, 0.30) 0%,
+        rgba(13, 13, 16, 0.05) 35%,
+        rgba(13, 13, 16, 0.44) 100%
+      ),
+      linear-gradient(
+        100deg,
+        rgba(13, 13, 16, 0.84) 0%,
+        rgba(13, 13, 16, 0.72) 55%,
+        rgba(13, 13, 16, 0.52) 100%
+      );
+  }
+
+  /* 有背景照片時，黑暗與白天模式皆維持高對比淺色文字與亮橘漸層 */
+  .hero.hero--expandable.hero--has-bg .hero-eyebrow {
+    color: rgba(235, 235, 240, 0.86);
+    text-shadow: 0 2px 14px rgba(0, 0, 0, 0.38);
+  }
+
+  .hero.hero--expandable.hero--has-bg h1,
+  .hero.hero--expandable.hero--has-bg .hero-focus {
+    color: #F5F5F7;
+  }
+
+  .hero.hero--expandable.hero--has-bg .hero-intro {
+    color: rgba(235, 235, 240, 0.82);
+    text-shadow: 0 2px 14px rgba(0, 0, 0, 0.38);
+  }
+
+  .hero.hero--expandable.hero--has-bg .text-gradient-orange,
+  .hero.hero--expandable.hero--has-bg .focus-rotator-item {
+    background-image: linear-gradient(120deg, #FFB366 0%, #FF7A1A 52%, #FF5500 100%);
+  }
+
+  .hero.hero--expandable.hero--has-bg .btn-primary {
+    background: #F5F5F7;
+    color: #1D1D1F;
+  }
+
+  .hero.hero--expandable.hero--has-bg .btn-primary:hover {
+    background: #FFFFFF;
+    color: #1D1D1F;
+  }
+
+  .hero.hero--expandable.hero--has-bg .btn-secondary {
+    background: rgba(28, 28, 34, 0.56);
+    color: #F5F5F7;
+    border-color: rgba(255, 255, 255, 0.24);
+    -webkit-backdrop-filter: blur(10px);
+    backdrop-filter: blur(10px);
+  }
+
+  .hero.hero--expandable.hero--has-bg .btn-secondary:hover {
+    background: rgba(45, 45, 54, 0.72);
+    color: #FFFFFF;
+    border-color: rgba(255, 255, 255, 0.34);
   }
 
   /* JS 啟動前的初始全螢幕狀態，避免載入瞬間閃爍 */
@@ -153,6 +253,7 @@ const heroNote = site.intro.replace(/^專注於[^，,]*[，,]\s*/, '').trim();
     content: '';
     position: absolute;
     inset: -1px;
+    z-index: 3;
     border-radius: inherit;
     border: 1px solid var(--border-hairline);
     box-shadow: var(--shadow-soft);
@@ -191,6 +292,8 @@ const heroNote = site.intro.replace(/^專注於[^，,]*[，,]\s*/, '').trim();
   }
 
   .hero-content {
+    position: relative;
+    z-index: 1;
     width: 100%;
     margin-inline: auto;
   }
@@ -232,7 +335,7 @@ const heroNote = site.intro.replace(/^專注於[^，,]*[，,]\s*/, '').trim();
     line-height: 1.58em;
     white-space: nowrap;
     font-weight: 700;
-    background-image: var(--orange-gradient);
+    background-image: linear-gradient(120deg, #FFB366 0%, #FF7A1A 52%, #FF5500 100%);
     -webkit-background-clip: text;
     background-clip: text;
     -webkit-text-fill-color: transparent;
@@ -259,7 +362,7 @@ const heroNote = site.intro.replace(/^專注於[^，,]*[，,]\s*/, '').trim();
   @supports not ((-webkit-background-clip: text) or (background-clip: text)) {
     .hero.hero--expandable .focus-rotator-item {
       background-image: none;
-      color: var(--focus-accent);
+      color: #FF8C3A;
       -webkit-text-fill-color: currentColor;
     }
   }
@@ -268,8 +371,9 @@ const heroNote = site.intro.replace(/^專注於[^，,]*[，,]\s*/, '').trim();
     position: absolute;
     left: 50%;
     bottom: clamp(1rem, 2.5vh, 2rem);
+    z-index: 2;
     transform: translateX(-50%);
-    color: var(--text-tertiary);
+    color: rgba(245, 245, 247, 0.78);
     opacity: 0;
     pointer-events: none;
     animation: hero-cue-bob 2.2s ease-in-out infinite;
@@ -286,6 +390,22 @@ const heroNote = site.intro.replace(/^專注於[^，,]*[，,]\s*/, '').trim();
   @keyframes hero-cue-bob {
     0%, 100% { transform: translate(-50%, 0); }
     50% { transform: translate(-50%, 6px); }
+  }
+
+  @media (max-width: 680px) {
+    .hero-bg-img {
+      object-position: 66% 28%;
+    }
+
+    /* 手機版文字會涵蓋整個寬度，改成上下漸層均勻暗化 */
+    .hero-bg-scrim {
+      background: linear-gradient(
+        180deg,
+        rgba(13, 13, 16, 0.64) 0%,
+        rgba(13, 13, 16, 0.70) 55%,
+        rgba(13, 13, 16, 0.78) 100%
+      );
+    }
   }
 
   @media (prefers-reduced-motion: reduce) {
@@ -328,8 +448,18 @@ const heroNote = site.intro.replace(/^專注於[^，,]*[，,]\s*/, '').trim();
       min-height: 0 !important;
       margin-left: 0 !important;
       border-radius: var(--radius-xl) !important;
+      background: #FFFFFF !important;
     }
 
+    .hero.hero--expandable.hero--has-bg .hero-eyebrow,
+    .hero.hero--expandable.hero--has-bg h1,
+    .hero.hero--expandable.hero--has-bg .hero-focus,
+    .hero.hero--expandable.hero--has-bg .hero-intro {
+      color: #000000 !important;
+      text-shadow: none !important;
+    }
+
+    .hero-bg-layer,
     .hero.hero--expandable::after,
     .hero-scroll-cue,
     .hero.hero--expandable .focus-rotator-window {
