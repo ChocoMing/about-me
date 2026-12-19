@@ -1,4 +1,5 @@
 ---
+import StoryChapters from '../components/StoryChapters.astro';
 import CategorySection from '../components/CategorySection.astro';
 import BaseLayout from '../layouts/BaseLayout.astro';
 import {
@@ -82,6 +83,8 @@ const heroNote = site.intro.replace(/^專注於[^，,]*[，,]\s*/, '').trim();
       </div>
     </section>
   </div>
+  
+<StoryChapters />
 
   {categoryTree.length > 0 && (
     <nav class="floating-filter-bar no-print" aria-label="快速跳轉主分類" data-cat-jump-bar>
