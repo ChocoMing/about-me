@@ -1,0 +1,1235 @@
+---
+import { withBase } from '../lib/paths';
+
+// =========================================================================
+// 圖片與文章連結設定（上傳照片到 public/images/story/ 後，檔名對齊這裡即可）
+// 之後寫好完整活動紀錄文章，把下方 '/categories/' 換成實際文章路徑即可：
+// 例如：withBase('/experiences/分類/文章檔名/')
+// =========================================================================
+const STORY_ASSETS = {
+  sportsMultiplay: withBase('/images/story/sports-multiplay.jpg'), // 運動會Multiplay.jpg
+  chorusLive: withBase('/images/story/chorus-live.jpg'),           // 合唱比賽.jpg
+  gradScout: withBase('/images/story/grad-scout.jpg'),             // 畢典首次場刊照.jpg
+};
+
+const STORY_LINKS = {
+  freshmanPost: withBase('/categories/'),  // TODO: 換成高一活動紀錄文章網址
+  sophomorePost: withBase('/categories/'), // TODO: 換成高二合唱比賽紀錄文章網址
+};
+
+const originNodes = [
+  {
+    id: 'cable',
+    step: '01',
+    label: '客廳接線',
+    detail: '把電腦接上電視、喇叭接上擴大機，最早的訊號鏈啟蒙',
+  },
+  {
+    id: 'edit',
+    step: '02',
+    label: '威力導演',
+    detail: '小三抱著手機自學剪輯 VLOG，開始對節奏與畫面有感覺',
+  },
+  {
+    id: 'stream',
+    step: '03',
+    label: '遊戲實況',
+    detail: '國小畢業暑假天天開直播，在玩樂中摸熟 OBS 基本操作',
+  },
+  {
+    id: 'foh',
+    step: '04',
+    label: '音控組',
+    detail: '高一加入學生會音控組，過去自學的底子全部派上用場',
+  },
+];
+
+const sophomoreTechChips = [
+  {
+    id: 'mipro',
+    label: 'MIPRO 無線補收音',
+    note: '現場 FOH 未收鼓組與樂團音箱，借麥架架在音箱前與場外硬補收音。',
+  },
+  {
+    id: 'um2',
+    label: 'Behringer UM2',
+    note: '自費購入的第一台錄音介面，正式告別高一的廉價音效卡收音時代。',
+  },
+  {
+    id: 'vdoninja',
+    label: 'VDO.Ninja 多機位',
+    note: '以手機搭配穩定器串起多機位畫面，加上隨班級切換的字卡與即時歌詞。',
+  },
+  {
+    id: 'ndi',
+    label: '擷取卡 + 色度鍵',
+    note: '原本想用 PPT NDI 但延遲解不掉，現場折衷改走擷取卡配色度鍵去背。',
+  },
+];
+---
+
+<section class="story-showcase" aria-labelledby="story-showcase-heading" data-story-root>
+  <div class="story-intro-head" data-story-reveal>
+    <div class="story-intro-text">
+      <p class="story-section-kicker">
+        <span class="story-kicker-dot" aria-hidden="true"></span>
+        背景與故事
+      </p>
+      <h2 id="story-showcase-heading">從亂接線到站上控台</h2>
+    </div>
+
+    <div class="story-jump-chips no-print" role="navigation" aria-label="故事章節快速切換">
+      <button type="button" class="story-chip-nav is-active" data-story-jump="story-ch-1">
+        <span>01</span>我的故事
+      </button>
+      <button type="button" class="story-chip-nav" data-story-jump="story-ch-2">
+        <span>02</span>高一組員
+      </button>
+      <button type="button" class="story-chip-nav" data-story-jump="story-ch-3">
+        <span>03</span>高二組長
+      </button>
+    </div>
+  </div>
+
+  <div class="story-timeline-wrap">
+    <aside class="story-progress-rail no-print" aria-hidden="true">
+      <div class="story-rail-track">
+        <div class="story-rail-fill" data-story-rail-fill></div>
+      </div>
+      <div class="story-rail-dot is-active" style="top: 12%;" data-rail-dot="story-ch-1"></div>
+      <div class="story-rail-dot" style="top: 50%;" data-rail-dot="story-ch-2"></div>
+      <div class="story-rail-dot" style="top: 86%;" data-rail-dot="story-ch-3"></div>
+    </aside>
+
+    <div class="story-chapters-stack">
+      <!-- 第一段：我的故事（無按鈕，搭配訊號線互動圖與波形裝飾） -->
+      <article
+        id="story-ch-1"
+        class="story-card story-card--origin"
+        data-story-card="story-ch-1"
+        data-story-reveal
+        data-spotlight
+      >
+        <div class="story-card-bg" aria-hidden="true">
+          <div class="story-glow story-glow--amber"></div>
+          <svg class="story-deco-svg--origin" viewBox="0 0 420 280" fill="none">
+            <path
+              d="M16 220 C 90 220, 96 140, 178 140 S 260 66, 338 66 S 380 120, 412 108"
+              stroke="currentColor"
+              stroke-width="1.6"
+              stroke-dasharray="5 6"
+            />
+            <circle cx="178" cy="140" r="5" fill="currentColor" opacity="0.45" />
+            <circle cx="338" cy="66" r="5" fill="currentColor" opacity="0.45" />
+            <line x1="20" y1="252" x2="396" y2="252" stroke="currentColor" stroke-width="1" opacity="0.28" />
+            <rect x="44" y="236" width="88" height="10" rx="5" fill="currentColor" opacity="0.16" />
+            <rect x="142" y="236" width="116" height="10" rx="5" fill="currentColor" opacity="0.26" />
+            <rect x="268" y="236" width="76" height="10" rx="5" fill="currentColor" opacity="0.16" />
+          </svg>
+        </div>
+        <div class="story-card-spotlight" aria-hidden="true"></div>
+
+        <div class="story-origin-layout">
+          <div class="story-copy">
+            <div class="story-meta-row">
+              <span class="story-step-tag">01 · 關於我</span>
+              <span class="story-sub-tag">動手能力與訊號啟蒙</span>
+            </div>
+            <h3 class="story-title">我的故事</h3>
+            <p class="story-paragraph">
+              小時候手機常被沒收，但又不甘願閒著，這反而逼出了我的動手能力。為了讓客廳的娛樂體驗更過癮，我偷偷把電腦主機接上電視看 YouTube，甚至還把喇叭接上擴大機。小學三年級也和許多孩子一樣，曾有過當 YouTuber 的念頭，於是抱著手機用威力導演自己摸索剪輯，也剪了不少VLOG；國小畢業那個暑假，轉戰遊戲實況，那時幾乎天天開直播，也順便把 OBS 摸熟了。
+            </p>
+            <p class="story-paragraph">
+              後來隨著升學，這些事暫時被課業擱在旁邊。直到高一進了學生會音控組，我才發現，原來那些年為了找樂子而亂接的線、自學的軟體，其實從來沒有白費。
+            </p>
+          </div>
+
+          <div class="origin-signal-panel">
+            <div class="origin-panel-head">
+              <span class="origin-live-pill">
+                <span class="origin-live-dot" aria-hidden="true"></span>
+                SIGNAL TRACE
+              </span>
+              <span class="origin-eq-bars" aria-hidden="true">
+                <span></span><span></span><span></span><span></span><span></span>
+              </span>
+            </div>
+
+            <div class="origin-node-list" role="tablist" aria-label="成長歷程節點">
+              {originNodes.map((node, idx) => (
+                <button
+                  type="button"
+                  role="tab"
+                  aria-selected={idx === 0 ? 'true' : 'false'}
+                  class:list={['origin-node-btn', { 'is-active': idx === 0 }]}
+                  data-origin-node={idx}
+                  data-origin-detail={node.detail}
+                >
+                  <span class="origin-node-num">{node.step}</span>
+                  <span class="origin-node-label">{node.label}</span>
+                  <span class="origin-node-indicator" aria-hidden="true"></span>
+                </button>
+              ))}
+            </div>
+
+            <div class="origin-node-readout" data-origin-readout aria-live="polite">
+              {originNodes[0].detail}
+            </div>
+
+            <svg class="origin-trace-svg" viewBox="0 0 320 42" fill="none" aria-hidden="true">
+              <path
+                d="M8 21 L62 21 L76 8 L92 34 L108 14 L122 21 L188 21 L202 10 L216 32 L232 21 L312 21"
+                stroke="currentColor"
+                stroke-width="2"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+              />
+              <path
+                class="origin-trace-draw"
+                d="M8 21 L62 21 L76 8 L92 34 L108 14 L122 21 L188 21 L202 10 L216 32 L232 21 L312 21"
+                stroke="url(#storyOrangeStroke)"
+                stroke-width="2.2"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+              />
+              <defs>
+                <linearGradient id="storyOrangeStroke" x1="0" y1="0" x2="320" y2="0" gradientUnits="userSpaceOnUse">
+                  <stop offset="0%" stop-color="#FFB366" />
+                  <stop offset="55%" stop-color="#FF7A1A" />
+                  <stop offset="100%" stop-color="#FF5500" />
+                </linearGradient>
+              </defs>
+            </svg>
+          </div>
+        </div>
+      </article>
+
+      <!-- 第二段：高一組員經歷（右圖：運動會Multiplay.jpg + 3D相框 + 模擬推桿 + 燈箱） -->
+      <article
+        id="story-ch-2"
+        class="story-card story-card--console"
+        data-story-card="story-ch-2"
+        data-story-reveal
+        data-spotlight
+      >
+        <div class="story-card-bg" aria-hidden="true">
+          <div class="story-glow story-glow--emerald"></div>
+          <div class="story-glow story-glow--orange-soft"></div>
+          <div class="console-bg-faders">
+            <span></span><span></span><span></span><span></span><span></span><span></span>
+          </div>
+        </div>
+        <div class="story-card-spotlight" aria-hidden="true"></div>
+
+        <div class="story-split-layout">
+          <div class="story-copy">
+            <div class="story-meta-row">
+              <span class="story-step-tag">02 · 高一組員</span>
+              <span class="story-sub-tag">音控組 · 運動會與畢業典禮</span>
+            </div>
+            <h3 class="story-title">買一台混音器 / 把控台區搬到適合的位置！</h3>
+            <p class="story-paragraph">
+              剛進音控組時，能碰的設備和發揮空間都很有限，甚至連一台像樣的混音器都沒有，就連頒獎音樂也是土法煉鋼用滑鼠拉音量 fade out。後來我買了一台便宜的類比混音器，並提出用Multiplay搭配混音器推桿，才總算是把操作變得順暢合理。
+            </p>
+            <p class="story-paragraph">
+              高一最難忘的畢業典禮：當時我主動協助畢聯會解決他們卡關的OBS直播設定，也因為受不了後台空間太擠，和夥伴Ryan提議把控台搬上二樓看台。一開始提案備受質疑，但靠著高三學長的信任與不斷除錯，最後成功把二樓控台架起來，順利完成整場典禮。
+            </p>
+
+            <div class="story-action-row no-print">
+              <a class="btn story-cta-btn" href={STORY_LINKS.freshmanPost}>
+                <span>閱讀完整活動紀錄</span>
+                <span class="story-cta-arrow" aria-hidden="true">→</span>
+              </a>
+            </div>
+          </div>
+
+          <div class="story-media-col">
+            <figure class="hw-frame" data-tilt-card>
+              <div class="hw-frame-bar">
+                <span class="hw-status">
+                  <span class="hw-led" aria-hidden="true"></span>
+                  CH-01 · MULTIPLAY CUE
+                </span>
+                <button
+                  type="button"
+                  class="hw-zoom-btn no-print"
+                  data-lightbox-open
+                  data-lightbox-src={STORY_ASSETS.sportsMultiplay}
+                  data-lightbox-caption="運動會 Multiplay 音控台與無線接收機架"
+                  aria-label="放大檢視運動會 Multiplay 照片"
+                >
+                  放大檢視
+                </button>
+              </div>
+
+              <button
+                type="button"
+                class="hw-photo-trigger"
+                data-lightbox-open
+                data-lightbox-src={STORY_ASSETS.sportsMultiplay}
+                data-lightbox-caption="運動會 Multiplay 音控台與無線接收機架"
+                aria-label="放大檢視照片"
+              >
+                <img
+                  src={STORY_ASSETS.sportsMultiplay}
+                  alt="運動會現場筆電開啟 Multiplay 播放清單，接上音訊與電源設備機架"
+                  loading="lazy"
+                  decoding="async"
+                />
+                <span class="hw-glare" aria-hidden="true"></span>
+              </button>
+
+              <div class="hw-fader-strip no-print" data-tilt-lock>
+                <div class="hw-fader-top">
+                  <label for="story-demo-fader" class="hw-fader-label">推桿試玩 · FADE LEVEL</label>
+                  <output id="story-demo-db" class="hw-fader-value" for="story-demo-fader">0.0 dB</output>
+                </div>
+                <input
+                  id="story-demo-fader"
+                  class="hw-fader-range"
+                  type="range"
+                  min="0"
+                  max="100"
+                  value="76"
+                  aria-label="模擬音控推桿調整音量電平"
+                />
+                <div class="hw-vu-meter" aria-hidden="true">
+                  <div class="hw-vu-fill" data-fader-meter style="width: 76%;"></div>
+                </div>
+              </div>
+
+              <figcaption class="hw-caption">運動會現場 — Multiplay 搭配混音推桿取代滑鼠拉音量</figcaption>
+            </figure>
+          </div>
+        </div>
+      </article>
+
+      <!-- 第三段：高二組長經歷（左疊圖：合唱比賽.jpg + 畢典首次場刊照.jpg） -->
+      <article
+        id="story-ch-3"
+        class="story-card story-card--broadcast"
+        data-story-card="story-ch-3"
+        data-story-reveal
+        data-spotlight
+      >
+        <div class="story-card-bg" aria-hidden="true">
+          <div class="story-glow story-glow--teal"></div>
+          <div class="story-glow story-glow--amber-corner"></div>
+          <div class="broadcast-bg-dots"></div>
+        </div>
+        <div class="story-card-spotlight" aria-hidden="true"></div>
+
+        <div class="story-split-layout story-split-layout--reverse">
+          <div class="story-copy">
+            <div class="story-meta-row">
+              <span class="story-step-tag">03 · 高二歷程</span>
+              <span class="story-sub-tag">直播企劃與多機位實戰</span>
+            </div>
+
+            <h3 class="story-title story-title--badged">
+              <span class="story-title-badge">
+                <span class="badge-rec-dot" aria-hidden="true"></span>
+                音控組長
+              </span>
+              <span class="story-title-rest">就算沒有預算，也能玩出一些花樣</span>
+            </h3>
+
+            <p class="story-paragraph">
+              高二當上了音控組長，終於有空間去策畫以前敢想卻沒機會做的事，於是馬上著手籌備班際合唱比賽暨社團成發的直播企劃。
+            </p>
+            <p class="story-paragraph">
+              由於現場FOH系統沒有收鼓組和樂團的吉他、Bass，我只能把手邊的 MIPRO 無線麥克風全搬出來，借了麥架架在音箱前和場外硬補收音，也自費買了第一台錄音介面 Behringer UM2，總算告別高一用廉價音效卡收音的時代。影像部分靠手機配穩定器與 VDO.Ninja 串起多機位，也第一次嘗試做了隨班級切換的字卡與即時歌詞。
+            </p>
+            <p class="story-paragraph">
+              過程中也踩了不少坑：像是有一組樂器沒收到音、PPT NDI 的延遲解不掉，也讓我真正明白一場活動背後，影音器材的即時串接並沒有那麼簡單。最後只能折衷改用擷取卡配色度鍵去背，字體也選得不夠清楚；不過整場活動仍然得到老師們高度的肯定，也讓我明確知道下一場該往哪裡改進、往哪個方向升級。
+            </p>
+
+            <div class="story-tech-box no-print">
+              <div class="story-tech-pills" role="tablist" aria-label="本場重點器材與解法">
+                {sophomoreTechChips.map((chip, idx) => (
+                  <button
+                    type="button"
+                    role="tab"
+                    aria-selected={idx === 0 ? 'true' : 'false'}
+                    class:list={['story-tech-pill', { 'is-active': idx === 0 }]}
+                    data-tech-pill
+                    data-tech-note={chip.note}
+                  >
+                    {chip.label}
+                  </button>
+                ))}
+              </div>
+              <p class="story-tech-note" data-tech-readout aria-live="polite">
+                {sophomoreTechChips[0].note}
+              </p>
+            </div>
+
+            <div class="story-action-row no-print">
+              <a class="btn story-cta-btn" href={STORY_LINKS.sophomorePost}>
+                <span>閱讀完整活動紀錄</span>
+                <span class="story-cta-arrow" aria-hidden="true">→</span>
+              </a>
+            </div>
+          </div>
+
+          <div class="story-media-col">
+            <div class="deck-widget" data-photo-deck>
+              <div class="deck-hud no-print">
+                <span class="deck-hud-tag">
+                  <span class="deck-hud-dot" aria-hidden="true"></span>
+                  MULTIVIEW · 雙畫面切換
+                </span>
+                <span class="deck-hud-hint">點後圖切換・點前圖放大</span>
+              </div>
+
+              <div class="deck-stage">
+                <figure
+                  class="deck-card is-front"
+                  data-deck-card="0"
+                  data-deck-src={STORY_ASSETS.chorusLive}
+                  data-deck-caption="合唱比賽直播監看與 Control Room／YouTube Studio 後台畫面"
+                >
+                  <div class="deck-card-bar">
+                    <span class="deck-cam-label">PGM · 直播監看</span>
+                    <button type="button" class="hw-zoom-btn no-print" data-deck-zoom="0" aria-label="放大檢視合唱比賽照片">
+                      放大
+                    </button>
+                  </div>
+                  <div class="deck-photo-wrap" role="button" tabindex="0" aria-label="切換或檢視合唱比賽照片">
+                    <img
+                      src={STORY_ASSETS.chorusLive}
+                      alt="合唱比賽直播螢幕畫面與右側平板控制介面"
+                      loading="lazy"
+                      decoding="async"
+                    />
+                  </div>
+                  <figcaption class="deck-caption">合唱比賽直播 — 監看畫面與多機位串接</figcaption>
+                </figure>
+
+                <figure
+                  class="deck-card is-back"
+                  data-deck-card="1"
+                  data-deck-src={STORY_ASSETS.gradScout}
+                  data-deck-caption="二樓看台場勘實拍視角（規劃控台與燈光腳架位置）"
+                >
+                  <div class="deck-card-bar">
+                    <span class="deck-cam-label">PVW · 場刊視角</span>
+                    <button type="button" class="hw-zoom-btn no-print" data-deck-zoom="1" aria-label="放大檢視場刊照">
+                      放大
+                    </button>
+                  </div>
+                  <div class="deck-photo-wrap" role="button" tabindex="0" aria-label="切換或檢視場刊照">
+                    <img
+                      src={STORY_ASSETS.gradScout}
+                      alt="禮堂二樓看台場刊照片，可見燈光架、折疊椅與俯瞰舞台視角"
+                      loading="lazy"
+                      decoding="async"
+                    />
+                  </div>
+                  <figcaption class="deck-caption">場刊照 — 二樓看台空間配置與視野評估</figcaption>
+                </figure>
+              </div>
+
+              <div class="deck-switcher no-print" role="tablist" aria-label="切換顯示照片">
+                <button type="button" role="tab" aria-selected="true" class="deck-switch-btn is-active" data-deck-switch="0">
+                  01 · 合唱比賽直播
+                </button>
+                <button type="button" role="tab" aria-selected="false" class="deck-switch-btn" data-deck-switch="1">
+                  02 · 場刊照
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </article>
+    </div>
+  </div>
+
+  <dialog id="story-lightbox" class="story-lightbox no-print" aria-label="照片放大檢視">
+    <div class="lightbox-inner">
+      <button type="button" class="lightbox-close" data-lightbox-close aria-label="關閉放大檢視">✕</button>
+      <img class="lightbox-img" data-lightbox-img src="" alt="" />
+      <p class="lightbox-caption" data-lightbox-caption></p>
+    </div>
+  </dialog>
+</section>
+
+<style is:global>
+  .story-showcase {
+    --story-orange: #FF7A1A;
+    --story-orange-soft: rgba(255, 122, 26, 0.14);
+    --story-orange-border: rgba(255, 122, 26, 0.36);
+    --story-teal: rgba(45, 168, 178, 0.16);
+    --story-emerald: rgba(52, 199, 130, 0.14);
+    --story-card-bg: rgba(23, 23, 28, 0.72);
+    --story-frame-bg: rgba(16, 16, 20, 0.88);
+    --story-dot-color: rgba(255, 255, 255, 0.08);
+    --story-spotlight: rgba(255, 140, 58, 0.09);
+    --story-text-body: rgba(235, 235, 240, 0.84);
+    position: relative;
+    margin-block: 3.4rem 3.8rem;
+    overflow-x: clip;
+  }
+
+  :root[data-theme="light"] .story-showcase {
+    --story-orange: #C2410C;
+    --story-orange-soft: rgba(234, 88, 12, 0.11);
+    --story-orange-border: rgba(234, 88, 12, 0.34);
+    --story-teal: rgba(14, 132, 148, 0.13);
+    --story-emerald: rgba(22, 163, 74, 0.11);
+    --story-card-bg: rgba(255, 255, 255, 0.78);
+    --story-frame-bg: rgba(248, 248, 250, 0.94);
+    --story-dot-color: rgba(29, 29, 31, 0.075);
+    --story-spotlight: rgba(234, 88, 12, 0.07);
+    --story-text-body: rgba(29, 29, 31, 0.80);
+  }
+
+  .story-intro-head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 1rem 1.5rem;
+    margin-bottom: 1.65rem;
+  }
+
+  .story-section-kicker {
+    margin: 0 0 0.35rem;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.45rem;
+    font-size: 0.84rem;
+    font-weight: 600;
+    letter-spacing: 0.08em;
+    color: var(--focus-accent);
+  }
+
+  .story-kicker-dot {
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: var(--story-orange);
+    box-shadow: 0 0 10px rgba(255, 122, 26, 0.55);
+  }
+
+  .story-intro-head h2 {
+    margin: 0;
+    font-size: clamp(1.55rem, 3vw, 2.15rem);
+    letter-spacing: -0.025em;
+  }
+
+  .story-jump-chips { display: flex; flex-wrap: wrap; gap: 0.45rem; }
+
+  .story-chip-nav {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.42rem;
+    padding: 0.42rem 0.9rem;
+    border-radius: var(--radius-pill);
+    border: 1px solid var(--border-subtle);
+    background: var(--pill-bg);
+    color: var(--text-muted);
+    font: inherit;
+    font-size: 0.84rem;
+    font-weight: 500;
+    cursor: pointer;
+    transition: background-color 0.2s ease, color 0.2s ease, border-color 0.2s ease;
+  }
+
+  .story-chip-nav span { font-variant-numeric: tabular-nums; font-size: 0.74rem; font-weight: 700; opacity: 0.75; }
+  .story-chip-nav:hover { background: var(--pill-bg-hover); color: var(--text); }
+  .story-chip-nav.is-active { background: var(--story-orange-soft); border-color: var(--story-orange-border); color: var(--focus-accent); }
+
+  .story-timeline-wrap {
+    display: grid;
+    grid-template-columns: 28px minmax(0, 1fr);
+    gap: 1.25rem;
+    align-items: stretch;
+  }
+
+  .story-progress-rail { position: relative; display: flex; justify-content: center; padding-block: 1.5rem; }
+  .story-rail-track { width: 2px; height: 100%; border-radius: 999px; background: var(--border-subtle); overflow: hidden; }
+  .story-rail-fill { width: 100%; height: 100%; transform-origin: top center; transform: scaleY(0.15); background: var(--orange-gradient); border-radius: 999px; will-change: transform; }
+
+  .story-rail-dot {
+    position: absolute;
+    left: 50%;
+    width: 11px;
+    height: 11px;
+    border-radius: 50%;
+    transform: translate(-50%, -50%) scale(0.85);
+    background: var(--surface);
+    border: 2px solid var(--border-subtle);
+    transition: background-color 0.26s ease, border-color 0.26s ease, transform 0.26s ease, box-shadow 0.26s ease;
+  }
+
+  .story-rail-dot.is-active {
+    background: var(--story-orange);
+    border-color: var(--story-orange);
+    transform: translate(-50%, -50%) scale(1.1);
+    box-shadow: 0 0 0 5px var(--story-orange-soft);
+  }
+
+  .story-chapters-stack { display: flex; flex-direction: column; gap: 2.1rem; }
+
+  .story-card {
+    position: relative;
+    border-radius: var(--radius-xl);
+    padding: clamp(1.6rem, 3.8vw, 2.7rem);
+    background: var(--story-card-bg);
+    -webkit-backdrop-filter: var(--glass-blur);
+    backdrop-filter: var(--glass-blur);
+    border: var(--glass-border);
+    box-shadow: var(--glass-shadow);
+    overflow: hidden;
+    scroll-margin-top: calc(var(--header-h) + 1.4rem);
+    transition: border-color 0.28s ease, box-shadow 0.28s ease;
+  }
+
+  .story-card:hover {
+    border-color: var(--glass-border-hover);
+    box-shadow: var(--glass-shadow-hover, var(--shadow-soft));
+  }
+
+  .story-js [data-story-reveal] {
+    opacity: 0;
+    transform: translate3d(0, 26px, 0);
+    transition: opacity 0.65s cubic-bezier(0.22, 1, 0.36, 1), transform 0.65s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+
+  .story-js [data-story-reveal].is-revealed { opacity: 1; transform: translate3d(0, 0, 0); }
+
+  .story-card-spotlight {
+    position: absolute;
+    inset: 0;
+    z-index: 0;
+    pointer-events: none;
+    opacity: 0;
+    background: radial-gradient(480px circle at var(--mx, 50%) var(--my, 50%), var(--story-spotlight), transparent 70%);
+    transition: opacity 0.35s ease;
+  }
+
+  .story-card:hover .story-card-spotlight { opacity: 1; }
+  .story-card-bg { position: absolute; inset: 0; z-index: 0; pointer-events: none; overflow: hidden; }
+  .story-glow { position: absolute; border-radius: 50%; filter: blur(72px); opacity: 0.9; }
+  .story-glow--amber { width: 340px; height: 340px; top: -110px; right: -60px; background: var(--story-orange-soft); }
+  .story-glow--emerald { width: 320px; height: 320px; bottom: -110px; right: 6%; background: var(--story-emerald); }
+  .story-glow--orange-soft { width: 260px; height: 260px; top: -90px; left: -40px; background: var(--story-orange-soft); }
+  .story-glow--teal { width: 360px; height: 360px; top: -100px; left: 4%; background: var(--story-teal); }
+  .story-glow--amber-corner { width: 280px; height: 280px; bottom: -100px; right: -50px; background: var(--story-orange-soft); }
+
+  .story-deco-svg--origin {
+    position: absolute;
+    right: -24px;
+    bottom: -12px;
+    width: min(440px, 70%);
+    color: var(--text-tertiary);
+    opacity: 0.34;
+  }
+
+  .console-bg-faders {
+    position: absolute;
+    right: 4%;
+    top: 12%;
+    bottom: 12%;
+    width: 190px;
+    display: flex;
+    justify-content: space-between;
+    opacity: 0.16;
+  }
+
+  .console-bg-faders span { position: relative; width: 2px; height: 100%; border-radius: 999px; background: var(--text-tertiary); }
+  .console-bg-faders span::after { content: ''; position: absolute; left: 50%; width: 18px; height: 8px; border-radius: 3px; background: var(--text-muted); transform: translate(-50%, -50%); }
+  .console-bg-faders span:nth-child(1)::after { top: 28%; }
+  .console-bg-faders span:nth-child(2)::after { top: 62%; }
+  .console-bg-faders span:nth-child(3)::after { top: 44%; }
+  .console-bg-faders span:nth-child(4)::after { top: 72%; }
+  .console-bg-faders span:nth-child(5)::after { top: 34%; }
+  .console-bg-faders span:nth-child(6)::after { top: 55%; }
+
+  .broadcast-bg-dots {
+    position: absolute;
+    inset: 0;
+    background-image: radial-gradient(var(--story-dot-color) 1.2px, transparent 1.2px);
+    background-size: 22px 22px;
+    mask-image: radial-gradient(circle at 75% 45%, #000 0%, transparent 72%);
+    -webkit-mask-image: radial-gradient(circle at 75% 45%, #000 0%, transparent 72%);
+  }
+
+  .story-origin-layout,
+  .story-split-layout {
+    position: relative;
+    z-index: 1;
+    display: grid;
+    gap: clamp(1.6rem, 3.2vw, 2.8rem);
+    align-items: center;
+  }
+
+  .story-origin-layout { grid-template-columns: minmax(0, 1.35fr) minmax(260px, 0.95fr); }
+  .story-split-layout { grid-template-columns: minmax(0, 1.25fr) minmax(270px, 0.85fr); }
+  .story-split-layout--reverse { grid-template-columns: minmax(290px, 0.92fr) minmax(0, 1.18fr); }
+  .story-split-layout--reverse .story-media-col { order: -1; }
+
+  .story-meta-row { display: flex; flex-wrap: wrap; align-items: center; gap: 0.55rem 0.75rem; margin-bottom: 0.75rem; }
+
+  .story-step-tag {
+    display: inline-flex;
+    align-items: center;
+    padding: 0.22rem 0.7rem;
+    border-radius: var(--radius-pill);
+    background: var(--story-orange-soft);
+    border: 1px solid var(--story-orange-border);
+    color: var(--focus-accent);
+    font-size: 0.78rem;
+    font-weight: 700;
+    letter-spacing: 0.04em;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .story-sub-tag { font-size: 0.84rem; color: var(--text-tertiary); font-weight: 500; }
+
+  .story-title {
+    margin: 0 0 1rem;
+    font-size: clamp(1.38rem, 2.4vw, 1.85rem);
+    line-height: 1.32;
+    letter-spacing: -0.02em;
+    color: var(--text);
+  }
+
+  .story-title--badged { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem 0.75rem; }
+
+  .story-title-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.42rem;
+    padding: 0.26rem 0.82rem;
+    border-radius: 10px;
+    background: var(--story-orange-soft);
+    border: 1px solid var(--story-orange-border);
+    color: var(--focus-accent);
+    font-size: 0.82em;
+    font-weight: 750;
+    letter-spacing: 0.04em;
+    line-height: 1.2;
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.14);
+  }
+
+  .badge-rec-dot { width: 7px; height: 7px; border-radius: 50%; background: var(--story-orange); animation: story-rec-blink 2s ease-in-out infinite; }
+  @keyframes story-rec-blink { 0%, 100% { opacity: 1; transform: scale(1); } 50% { opacity: 0.4; transform: scale(0.85); } }
+
+  .story-paragraph { margin: 0 0 0.95rem; font-size: 0.98rem; line-height: 1.8; color: var(--story-text-body); }
+  .story-paragraph:last-of-type { margin-bottom: 0; }
+  .story-action-row { margin-top: 1.45rem; }
+
+  .story-cta-btn {
+    padding: 0.58rem 1.2rem;
+    background: var(--accent);
+    color: var(--accent-fg);
+    font-size: 0.9rem;
+    font-weight: 600;
+    box-shadow: var(--shadow-soft);
+  }
+
+  .story-cta-btn:hover { background: var(--accent-hover); color: var(--accent-fg); }
+  .story-cta-arrow { display: inline-block; transition: transform 0.22s cubic-bezier(0.22, 1, 0.36, 1); }
+  .story-cta-btn:hover .story-cta-arrow { transform: translateX(4px); }
+
+  /* 第一段：Signal Trace 面板 */
+  .origin-signal-panel {
+    position: relative;
+    padding: 1.15rem 1.2rem 1rem;
+    border-radius: var(--radius-lg);
+    background: var(--story-frame-bg);
+    border: 1px solid var(--border-subtle);
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.08);
+  }
+
+  .origin-panel-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 0.9rem; }
+  .origin-live-pill { display: inline-flex; align-items: center; gap: 0.4rem; font-size: 0.72rem; font-weight: 700; letter-spacing: 0.1em; color: var(--text-tertiary); }
+  .origin-live-dot { width: 6px; height: 6px; border-radius: 50%; background: var(--story-orange); box-shadow: 0 0 8px rgba(255, 122, 26, 0.6); }
+
+  .origin-eq-bars { display: inline-flex; align-items: flex-end; gap: 3px; height: 16px; }
+  .origin-eq-bars span { width: 3px; border-radius: 999px; background: var(--orange-gradient); animation: eq-bounce 1.2s ease-in-out infinite alternate; }
+  .origin-eq-bars span:nth-child(1) { height: 6px; animation-delay: 0s; }
+  .origin-eq-bars span:nth-child(2) { height: 14px; animation-delay: 0.2s; }
+  .origin-eq-bars span:nth-child(3) { height: 9px; animation-delay: 0.35s; }
+  .origin-eq-bars span:nth-child(4) { height: 16px; animation-delay: 0.12s; }
+  .origin-eq-bars span:nth-child(5) { height: 7px; animation-delay: 0.45s; }
+  @keyframes eq-bounce { from { transform: scaleY(0.4); opacity: 0.6; } to { transform: scaleY(1); opacity: 1; } }
+
+  .origin-node-list { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0.5rem; margin-bottom: 0.85rem; }
+
+  .origin-node-btn {
+    display: flex;
+    align-items: center;
+    gap: 0.45rem;
+    padding: 0.55rem 0.72rem;
+    border-radius: 12px;
+    border: 1px solid var(--border-subtle);
+    background: var(--pill-bg);
+    color: var(--text-muted);
+    font: inherit;
+    font-size: 0.84rem;
+    font-weight: 600;
+    cursor: pointer;
+    text-align: left;
+    transition: background-color 0.2s ease, border-color 0.2s ease, color 0.2s ease, transform 0.2s ease;
+  }
+
+  .origin-node-btn:hover { background: var(--pill-bg-hover); color: var(--text); transform: translateY(-1px); }
+  .origin-node-btn.is-active { background: var(--story-orange-soft); border-color: var(--story-orange-border); color: var(--text); }
+  .origin-node-num { font-size: 0.72rem; font-weight: 700; font-variant-numeric: tabular-nums; color: var(--focus-accent); }
+  .origin-node-indicator { margin-left: auto; width: 6px; height: 6px; border-radius: 50%; background: transparent; }
+  .origin-node-btn.is-active .origin-node-indicator { background: var(--story-orange); }
+
+  .origin-node-readout {
+    min-height: 2.9em;
+    padding: 0.6rem 0.75rem;
+    border-radius: 10px;
+    background: var(--muted-bg);
+    font-size: 0.84rem;
+    line-height: 1.5;
+    color: var(--text-muted);
+    margin-bottom: 0.7rem;
+  }
+
+  .origin-trace-svg { width: 100%; height: auto; display: block; color: var(--border-subtle); }
+  .origin-trace-draw { stroke-dasharray: 375; stroke-dashoffset: 375; transition: stroke-dashoffset 1.2s cubic-bezier(0.22, 1, 0.36, 1) 0.2s; }
+  .story-card--origin.is-revealed .origin-trace-draw { stroke-dashoffset: 0; }
+
+  /* 第二段：硬體玻璃相框 + 模擬推桿 */
+  .story-media-col { display: flex; justify-content: center; }
+
+  .hw-frame {
+    margin: 0;
+    width: 100%;
+    max-width: 340px;
+    padding: 0.65rem;
+    border-radius: calc(var(--radius-lg) + 4px);
+    background: var(--story-frame-bg);
+    border: 1px solid var(--border-subtle);
+    box-shadow: var(--glass-shadow);
+    transform-style: preserve-3d;
+    transform: perspective(900px) rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg));
+    transition: transform 0.24s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.24s ease;
+    will-change: transform;
+  }
+
+  .hw-frame:hover { border-color: var(--story-orange-border); }
+  .hw-frame-bar { display: flex; align-items: center; justify-content: space-between; gap: 0.5rem; padding: 0.15rem 0.25rem 0.55rem; }
+  .hw-status { display: inline-flex; align-items: center; gap: 0.38rem; font-size: 0.71rem; font-weight: 700; letter-spacing: 0.08em; color: var(--text-tertiary); font-variant-numeric: tabular-nums; }
+  .hw-led { width: 7px; height: 7px; border-radius: 50%; background: #34C759; box-shadow: 0 0 calc(4px + var(--fader-glow, 0.76) * 8px) rgba(52, 199, 89, 0.75); }
+
+  .hw-zoom-btn {
+    padding: 0.18rem 0.58rem;
+    border-radius: var(--radius-pill);
+    border: 1px solid var(--border-subtle);
+    background: var(--pill-bg);
+    color: var(--text-muted);
+    font: inherit;
+    font-size: 0.72rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background-color 0.2s ease, color 0.2s ease;
+  }
+
+  .hw-zoom-btn:hover { background: var(--pill-bg-hover); color: var(--text); }
+
+  .hw-photo-trigger {
+    position: relative;
+    display: block;
+    width: 100%;
+    padding: 0;
+    border: 0;
+    border-radius: calc(var(--radius-lg) - 4px);
+    overflow: hidden;
+    aspect-ratio: 3 / 4;
+    background: var(--surface-subtle);
+    cursor: zoom-in;
+  }
+
+  .hw-photo-trigger img { width: 100%; height: 100%; object-fit: cover; transition: transform 0.45s cubic-bezier(0.22, 1, 0.36, 1); }
+  .hw-frame:hover .hw-photo-trigger img { transform: scale(1.025); }
+  .hw-glare { position: absolute; inset: 0; pointer-events: none; background: linear-gradient(125deg, rgba(255, 255, 255, 0.14) 0%, transparent 42%); opacity: 0; transition: opacity 0.3s ease; }
+  .hw-frame:hover .hw-glare { opacity: 1; }
+
+  .hw-fader-strip { margin-top: 0.65rem; padding: 0.58rem 0.7rem; border-radius: 10px; background: var(--muted-bg); border: 1px solid var(--border-hairline); }
+  .hw-fader-top { display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.38rem; }
+  .hw-fader-label { font-size: 0.7rem; font-weight: 700; letter-spacing: 0.06em; color: var(--text-tertiary); }
+  .hw-fader-value { font-size: 0.76rem; font-weight: 700; font-variant-numeric: tabular-nums; color: var(--focus-accent); }
+  .hw-fader-range { width: 100%; margin: 0; accent-color: #FF7A1A; cursor: pointer; height: 18px; }
+  .hw-vu-meter { margin-top: 0.3rem; height: 5px; border-radius: 999px; background: var(--border-subtle); overflow: hidden; }
+  .hw-vu-fill { height: 100%; border-radius: 999px; background: linear-gradient(90deg, #34C759 0%, #FFB366 68%, #FF5500 100%); transition: width 0.08s linear; }
+  .hw-caption { margin: 0.55rem 0.2rem 0.1rem; font-size: 0.78rem; line-height: 1.45; color: var(--text-tertiary); text-align: center; }
+
+  /* 第三段：器材標籤 + 雙圖切換疊框 */
+  .story-tech-box { margin-top: 1.25rem; padding: 0.85rem 0.95rem; border-radius: 14px; background: var(--muted-bg); border: 1px solid var(--border-hairline); }
+  .story-tech-pills { display: flex; flex-wrap: wrap; gap: 0.42rem; margin-bottom: 0.58rem; }
+
+  .story-tech-pill {
+    padding: 0.3rem 0.72rem;
+    border-radius: var(--radius-pill);
+    border: 1px solid var(--border-subtle);
+    background: var(--pill-bg);
+    color: var(--text-muted);
+    font: inherit;
+    font-size: 0.78rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background-color 0.2s ease, border-color 0.2s ease, color 0.2s ease;
+  }
+
+  .story-tech-pill:hover { background: var(--pill-bg-hover); color: var(--text); }
+  .story-tech-pill.is-active { background: var(--story-orange-soft); border-color: var(--story-orange-border); color: var(--focus-accent); }
+  .story-tech-note { margin: 0; font-size: 0.84rem; line-height: 1.55; color: var(--text-muted); }
+
+  .deck-widget { width: 100%; max-width: 368px; }
+  .deck-hud { display: flex; align-items: center; justify-content: space-between; margin-bottom: 0.65rem; padding-inline: 0.2rem; }
+  .deck-hud-tag { display: inline-flex; align-items: center; gap: 0.38rem; font-size: 0.71rem; font-weight: 700; letter-spacing: 0.08em; color: var(--text-tertiary); }
+  .deck-hud-dot { width: 6px; height: 6px; border-radius: 50%; background: #2DA8B2; }
+  .deck-hud-hint { font-size: 0.73rem; color: var(--text-tertiary); }
+
+  .deck-stage {
+    position: relative;
+    padding-right: 2.2rem;
+    padding-bottom: 2.2rem;
+    display: grid;
+  }
+
+  .deck-card {
+    grid-area: 1 / 1;
+    margin: 0;
+    padding: 0.55rem;
+    border-radius: calc(var(--radius-lg) + 4px);
+    background: var(--story-frame-bg);
+    border: 1px solid var(--border-subtle);
+    box-shadow: var(--glass-shadow);
+    transform-origin: center bottom;
+    transition: transform 0.52s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.42s ease, border-color 0.28s ease;
+    will-change: transform, opacity;
+  }
+
+  .deck-card.is-front { position: relative; z-index: 2; opacity: 1; transform: translate3d(0, 0, 0) rotate(-1deg) scale(1); border-color: var(--story-orange-border); }
+  .deck-card.is-back { position: relative; z-index: 1; opacity: 0.76; transform: translate3d(24px, 16px, 0) rotate(5deg) scale(0.94); cursor: pointer; }
+  .deck-stage:hover .deck-card.is-front { transform: translate3d(-4px, -2px, 0) rotate(-1.5deg) scale(1); }
+  .deck-stage:hover .deck-card.is-back { opacity: 0.9; transform: translate3d(30px, 12px, 0) rotate(6.5deg) scale(0.95); }
+
+  .deck-card-bar { display: flex; align-items: center; justify-content: space-between; padding: 0.1rem 0.2rem 0.45rem; }
+  .deck-cam-label { font-size: 0.7rem; font-weight: 700; letter-spacing: 0.08em; color: var(--focus-accent); }
+  .deck-card.is-back .deck-cam-label { color: var(--text-tertiary); }
+  .deck-photo-wrap { border-radius: calc(var(--radius-lg) - 4px); overflow: hidden; aspect-ratio: 3 / 4; background: var(--surface-subtle); cursor: pointer; }
+  .deck-photo-wrap img { width: 100%; height: 100%; object-fit: cover; display: block; }
+  .deck-caption { margin: 0.5rem 0.15rem 0.05rem; font-size: 0.76rem; line-height: 1.4; color: var(--text-tertiary); text-align: center; }
+
+  .deck-switcher { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0.45rem; margin-top: 0.45rem; }
+
+  .deck-switch-btn {
+    padding: 0.44rem 0.55rem;
+    border-radius: 10px;
+    border: 1px solid var(--border-subtle);
+    background: var(--pill-bg);
+    color: var(--text-muted);
+    font: inherit;
+    font-size: 0.76rem;
+    font-weight: 600;
+    cursor: pointer;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    transition: background-color 0.2s ease, border-color 0.2s ease, color 0.2s ease;
+  }
+
+  .deck-switch-btn:hover { background: var(--pill-bg-hover); color: var(--text); }
+  .deck-switch-btn.is-active { background: var(--story-orange-soft); border-color: var(--story-orange-border); color: var(--focus-accent); }
+
+  /* 放大檢視燈箱 */
+  .story-lightbox { padding: 0; border: none; background: transparent; max-width: min(92vw, 760px); max-height: 92vh; overflow: visible; }
+  .story-lightbox::backdrop { background: rgba(8, 8, 10, 0.82); -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px); }
+  .lightbox-inner { position: relative; padding: 0.8rem; border-radius: var(--radius-xl); background: var(--surface); border: 1px solid var(--border-subtle); box-shadow: 0 28px 80px rgba(0, 0, 0, 0.55); }
+  .lightbox-close { position: absolute; top: 0.65rem; right: 0.65rem; width: 34px; height: 34px; border-radius: 50%; border: 1px solid rgba(255, 255, 255, 0.22); background: rgba(18, 18, 22, 0.76); color: #F5F5F7; font-size: 0.95rem; cursor: pointer; z-index: 2; }
+  .lightbox-img { max-height: 76vh; width: auto; max-width: 100%; margin-inline: auto; border-radius: var(--radius-lg); display: block; }
+  .lightbox-caption { margin: 0.65rem 0 0.1rem; text-align: center; font-size: 0.84rem; color: var(--text-muted); }
+
+  @media (max-width: 900px) {
+    .story-timeline-wrap { grid-template-columns: 1fr; }
+    .story-progress-rail { display: none; }
+    .story-origin-layout, .story-split-layout, .story-split-layout--reverse { grid-template-columns: 1fr; }
+    .story-split-layout--reverse .story-media-col { order: 0; }
+    .hw-frame, .deck-widget { max-width: 380px; }
+    .story-deco-svg--origin, .console-bg-faders { opacity: 0.16; }
+  }
+
+  @media (max-width: 640px) {
+    .story-showcase { margin-block: 2.3rem 2.8rem; }
+    .story-card { padding: 1.3rem 1.15rem; }
+    .deck-stage { padding-right: 1.45rem; padding-bottom: 1.9rem; }
+    .deck-card.is-back { transform: translate3d(16px, 12px, 0) rotate(4deg) scale(0.94); }
+    .deck-stage:hover .deck-card.is-back { transform: translate3d(18px, 10px, 0) rotate(4.8deg) scale(0.94); }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .story-js [data-story-reveal] { opacity: 1 !important; transform: none !important; transition: none !important; }
+    .badge-rec-dot, .origin-eq-bars span { animation: none !important; }
+    .origin-trace-draw { stroke-dashoffset: 0 !important; transition: none !important; }
+    .hw-frame, .deck-card { transition: none !important; }
+  }
+
+  @media print {
+    .story-js [data-story-reveal] { opacity: 1 !important; transform: none !important; }
+    .story-card { background: #FFFFFF !important; border: 1px solid #CCCCCC !important; box-shadow: none !important; break-inside: avoid; }
+    .story-card-bg, .story-card-spotlight, .story-progress-rail, .story-jump-chips, .story-action-row, .story-tech-box { display: none !important; }
+    .story-paragraph { color: #222222 !important; }
+    .deck-card.is-back { position: static !important; transform: none !important; opacity: 1 !important; margin-top: 0.75rem; }
+  }
+</style>
+
+<script>
+  const storyRoot = document.querySelector<HTMLElement>('[data-story-root]');
+  const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const finePointer = window.matchMedia('(hover: hover) and (pointer: fine)').matches;
+
+  if (storyRoot) {
+    storyRoot.classList.add('story-js');
+
+    const revealEls = Array.from(storyRoot.querySelectorAll<HTMLElement>('[data-story-reveal]'));
+    const chapterCards = Array.from(storyRoot.querySelectorAll<HTMLElement>('[data-story-card]'));
+    const jumpButtons = Array.from(storyRoot.querySelectorAll<HTMLButtonElement>('[data-story-jump]'));
+    const railFill = storyRoot.querySelector<HTMLElement>('[data-story-rail-fill]');
+    const railDots = Array.from(storyRoot.querySelectorAll<HTMLElement>('[data-rail-dot]'));
+
+    if (reducedMotion || !('IntersectionObserver' in window)) {
+      revealEls.forEach((el) => el.classList.add('is-revealed'));
+    } else {
+      const revealObserver = new IntersectionObserver(
+        (entries) => {
+          entries.forEach((entry) => {
+            if (entry.isIntersecting) {
+              entry.target.classList.add('is-revealed');
+              revealObserver.unobserve(entry.target);
+            }
+          });
+        },
+        { threshold: 0.08, rootMargin: '0px 0px -30px 0px' }
+      );
+      revealEls.forEach((el) => revealObserver.observe(el));
+    }
+
+    const setActiveChapter = (id: string) => {
+      jumpButtons.forEach((btn) => btn.classList.toggle('is-active', btn.dataset.storyJump === id));
+      railDots.forEach((dot) => dot.classList.toggle('is-active', dot.dataset.railDot === id));
+    };
+
+    if ('IntersectionObserver' in window && chapterCards.length > 0) {
+      const activeObserver = new IntersectionObserver(
+        (entries) => {
+          const visible = entries
+            .filter((e) => e.isIntersecting)
+            .sort((a, b) => a.boundingClientRect.top - b.boundingClientRect.top);
+          const id = visible[0]?.target.getAttribute('data-story-card');
+          if (id) setActiveChapter(id);
+        },
+        { rootMargin: '-28% 0px -48% 0px', threshold: 0 }
+      );
+      chapterCards.forEach((card) => activeObserver.observe(card));
+    }
+
+    jumpButtons.forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const targetId = btn.dataset.storyJump;
+        const target = targetId ? document.getElementById(targetId) : null;
+        if (!targetId || !target) return;
+        setActiveChapter(targetId);
+        target.scrollIntoView({ behavior: reducedMotion ? 'auto' : 'smooth', block: 'start' });
+      });
+    });
+
+    if (railFill && !reducedMotion) {
+      let railTick = false;
+      const updateRail = () => {
+        railTick = false;
+        const rect = storyRoot.getBoundingClientRect();
+        const viewMid = window.innerHeight * 0.55;
+        const progress = Math.min(1, Math.max(0.08, (viewMid - rect.top) / Math.max(1, rect.height - 120)));
+        railFill.style.transform = `scaleY(${progress.toFixed(4)})`;
+      };
+      updateRail();
+      window.addEventListener(
+        'scroll',
+        () => {
+          if (!railTick) {
+            railTick = true;
+            window.requestAnimationFrame(updateRail);
+          }
+        },
+        { passive: true }
+      );
+    } else if (railFill) {
+      railFill.style.transform = 'scaleY(1)';
+    }
+
+    if (finePointer && !reducedMotion) {
+      storyRoot.querySelectorAll<HTMLElement>('[data-spotlight]').forEach((card) => {
+        card.addEventListener('pointermove', (e) => {
+          const rect = card.getBoundingClientRect();
+          card.style.setProperty('--mx', `${(((e.clientX - rect.left) / rect.width) * 100).toFixed(1)}%`);
+          card.style.setProperty('--my', `${(((e.clientY - rect.top) / rect.height) * 100).toFixed(1)}%`);
+        });
+      });
+
+      storyRoot.querySelectorAll<HTMLElement>('[data-tilt-card]').forEach((frame) => {
+        frame.addEventListener('pointermove', (e) => {
+          if ((e.target as HTMLElement | null)?.closest('[data-tilt-lock]')) {
+            frame.style.setProperty('--ry', '0deg');
+            frame.style.setProperty('--rx', '0deg');
+            return;
+          }
+          const rect = frame.getBoundingClientRect();
+          const px = (e.clientX - rect.left) / rect.width - 0.5;
+          const py = (e.clientY - rect.top) / rect.height - 0.5;
+          frame.style.setProperty('--ry', `${(px * 9).toFixed(2)}deg`);
+          frame.style.setProperty('--rx', `${(-py * 7).toFixed(2)}deg`);
+        });
+        frame.addEventListener('pointerleave', () => {
+          frame.style.setProperty('--ry', '0deg');
+          frame.style.setProperty('--rx', '0deg');
+        });
+      });
+    }
+
+    // 第一段：Signal Trace 節點互動
+    const originButtons = Array.from(storyRoot.querySelectorAll<HTMLButtonElement>('[data-origin-node]'));
+    const originReadout = storyRoot.querySelector<HTMLElement>('[data-origin-readout]');
+    const originTraceDraw = storyRoot.querySelector<SVGPathElement>('.origin-trace-draw');
+
+    originButtons.forEach((btn) => {
+      btn.addEventListener('click', () => {
+        originButtons.forEach((b) => {
+          const active = b === btn;
+          b.classList.toggle('is-active', active);
+          b.setAttribute('aria-selected', String(active));
+        });
+        if (originReadout && btn.dataset.originDetail) {
+          originReadout.textContent = btn.dataset.originDetail;
+        }
+        if (originTraceDraw && !reducedMotion) {
+          originTraceDraw.style.transition = 'none';
+          originTraceDraw.style.strokeDashoffset = '375';
+          void originTraceDraw.getBoundingClientRect();
+          originTraceDraw.style.transition = 'stroke-dashoffset 0.75s cubic-bezier(0.22, 1, 0.36, 1)';
+          originTraceDraw.style.strokeDashoffset = '0';
+        }
+      });
+    });
+
+    // 第二段：模擬推桿互動
+    const faderInput = storyRoot.querySelector<HTMLInputElement>('#story-demo-fader');
+    const faderOut = storyRoot.querySelector<HTMLOutputElement>('#story-demo-db');
+    const faderMeter = storyRoot.querySelector<HTMLElement>('[data-fader-meter]');
+    const hwFrame = storyRoot.querySelector<HTMLElement>('.hw-frame');
+
+    if (faderInput && faderOut && faderMeter) {
+      const updateFader = () => {
+        const val = Number(faderInput.value);
+        faderMeter.style.width = `${val}%`;
+        hwFrame?.style.setProperty('--fader-glow', String((val / 100).toFixed(2)));
+        if (val <= 1) {
+          faderOut.textContent = '-∞ dB';
+        } else {
+          const db = (val - 76) * 0.42;
+          faderOut.textContent = `${db > 0 ? '+' : ''}${db.toFixed(1)} dB`;
+        }
+      };
+      updateFader();
+      faderInput.addEventListener('input', updateFader);
+    }
+
+    // 第三段：器材復盤標籤切換
+    const techPills = Array.from(storyRoot.querySelectorAll<HTMLButtonElement>('[data-tech-pill]'));
+    const techReadout = storyRoot.querySelector<HTMLElement>('[data-tech-readout]');
+
+    techPills.forEach((pill) => {
+      pill.addEventListener('click', () => {
+        techPills.forEach((p) => {
+          const active = p === pill;
+          p.classList.toggle('is-active', active);
+          p.setAttribute('aria-selected', String(active));
+        });
+        if (techReadout && pill.dataset.techNote) {
+          techReadout.textContent = pill.dataset.techNote;
+        }
+      });
+    });
+
+    // 第三段：雙圖切換疊框 + 共用放大燈箱
+    const deck = storyRoot.querySelector<HTMLElement>('[data-photo-deck]');
+    const deckCards = deck ? Array.from(deck.querySelectorAll<HTMLElement>('[data-deck-card]')) : [];
+    const deckSwitches = deck ? Array.from(deck.querySelectorAll<HTMLButtonElement>('[data-deck-switch]')) : [];
+    let frontIndex = 0;
+
+    const lightbox = document.getElementById('story-lightbox') as HTMLDialogElement | null;
+    const lightboxImg = lightbox?.querySelector<HTMLImageElement>('[data-lightbox-img]') ?? null;
+    const lightboxCaption = lightbox?.querySelector<HTMLElement>('[data-lightbox-caption]') ?? null;
+
+    const openLightbox = (src: string, caption: string) => {
+      if (!lightbox || !lightboxImg) return;
+      lightboxImg.src = src;
+      lightboxImg.alt = caption;
+      if (lightboxCaption) lightboxCaption.textContent = caption;
+      if (typeof lightbox.showModal === 'function') lightbox.showModal();
+    };
+
+    const setDeckFront = (idx: number) => {
+      frontIndex = idx;
+      deckCards.forEach((card, i) => {
+        card.classList.toggle('is-front', i === idx);
+        card.classList.toggle('is-back', i !== idx);
+      });
+      deckSwitches.forEach((btn, i) => {
+        const active = i === idx;
+        btn.classList.toggle('is-active', active);
+        btn.setAttribute('aria-selected', String(active));
+      });
+    };
+
+    deckSwitches.forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const idx = Number(btn.dataset.deckSwitch);
+        if (Number.isFinite(idx)) setDeckFront(idx);
+      });
+    });
+
+    deckCards.forEach((card, i) => {
+      const photoWrap = card.querySelector<HTMLElement>('.deck-photo-wrap');
+      const activateCard = () => {
+        if (frontIndex !== i) setDeckFront(i);
+        else openLightbox(card.dataset.deckSrc || '', card.dataset.deckCaption || '');
+      };
+      photoWrap?.addEventListener('click', activateCard);
+      photoWrap?.addEventListener('keydown', (e) => {
+        if (e.key === 'Enter' || e.key === ' ') {
+          e.preventDefault();
+          activateCard();
+        }
+      });
+    });
+
+    storyRoot.querySelectorAll<HTMLButtonElement>('[data-deck-zoom]').forEach((btn) => {
+      btn.addEventListener('click', (e) => {
+        e.stopPropagation();
+        const target = deckCards[Number(btn.dataset.deckZoom)];
+        if (target) openLightbox(target.dataset.deckSrc || '', target.dataset.deckCaption || '');
+      });
+    });
+
+    storyRoot.querySelectorAll<HTMLElement>('[data-lightbox-open]').forEach((trigger) => {
+      trigger.addEventListener('click', () => {
+        openLightbox(trigger.dataset.lightboxSrc || '', trigger.dataset.lightboxCaption || '');
+      });
+    });
+
+    lightbox?.querySelector('[data-lightbox-close]')?.addEventListener('click', () => lightbox.close());
+    lightbox?.addEventListener('click', (e) => {
+      if (e.target === lightbox) lightbox.close();
+    });
+  }
+</script>
