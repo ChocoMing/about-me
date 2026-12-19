@@ -2,14 +2,14 @@
 import { withBase } from '../lib/paths';
 
 // =========================================================================
-// 圖片與文章連結設定（上傳照片到 public/images/story/ 後，檔名對齊這裡即可）
+// 圖片與文章連結設定（圖片直接放在 public/images/ 底下）
 // 之後寫好完整活動紀錄文章，把下方 '/categories/' 換成實際文章路徑即可：
 // 例如：withBase('/experiences/分類/文章檔名/')
 // =========================================================================
 const STORY_ASSETS = {
   sportsMultiplay: withBase('/images/sports-multiplay.jpg'), // 運動會Multiplay.jpg
-  chorusLive: withBase('/images/chorus-live.jpg'),           // 合唱比賽.jpg
   gradScout: withBase('/images/grad-scout.jpg'),             // 畢典首次場刊照.jpg
+  chorusLive: withBase('/images/chorus-live.jpg'),           // 合唱比賽.jpg
 };
 
 const STORY_LINKS = {
@@ -204,7 +204,7 @@ const sophomoreTechChips = [
         </div>
       </article>
 
-      <!-- 第二段：高一組員經歷（右圖：運動會Multiplay.jpg + 3D相框 + 模擬推桿 + 燈箱） -->
+      <!-- 第二段：高一組員經歷（右疊圖：運動會Multiplay.jpg + 畢典首次場刊照.jpg + 模擬推桿） -->
       <article
         id="story-ch-2"
         class="story-card story-card--console"
@@ -244,42 +244,73 @@ const sophomoreTechChips = [
           </div>
 
           <div class="story-media-col">
-            <figure class="hw-frame" data-tilt-card>
-              <div class="hw-frame-bar">
-                <span class="hw-status">
+            <div class="deck-widget" data-photo-deck>
+              <div class="deck-hud no-print">
+                <span class="deck-hud-tag">
                   <span class="hw-led" aria-hidden="true"></span>
-                  CH-01 · MULTIPLAY CUE
+                  CH-01 / 02 · 雙畫面切換
                 </span>
-                <button
-                  type="button"
-                  class="hw-zoom-btn no-print"
-                  data-lightbox-open
-                  data-lightbox-src={STORY_ASSETS.sportsMultiplay}
-                  data-lightbox-caption="運動會 Multiplay 音控台與無線接收機架"
-                  aria-label="放大檢視運動會 Multiplay 照片"
+                <span class="deck-hud-hint">點後圖切換・點前圖放大</span>
+              </div>
+
+              <div class="deck-stage">
+                <figure
+                  class="deck-card is-front"
+                  data-deck-card="0"
+                  data-deck-src={STORY_ASSETS.sportsMultiplay}
+                  data-deck-caption="運動會 Multiplay 音控台與無線接收機架"
                 >
-                  放大檢視
+                  <div class="deck-card-bar">
+                    <span class="deck-cam-label">CH-01 · MULTIPLAY CUE</span>
+                    <button type="button" class="hw-zoom-btn no-print" data-deck-zoom="0" aria-label="放大檢視運動會 Multiplay 照片">
+                      放大
+                    </button>
+                  </div>
+                  <div class="deck-photo-wrap" role="button" tabindex="0" aria-label="切換或檢視運動會 Multiplay 照片">
+                    <img
+                      src={STORY_ASSETS.sportsMultiplay}
+                      alt="運動會現場筆電開啟 Multiplay 播放清單，接上音訊與電源設備機架"
+                      loading="lazy"
+                      decoding="async"
+                    />
+                  </div>
+                  <figcaption class="deck-caption">運動會現場 — Multiplay 搭配混音推桿取代滑鼠拉音量</figcaption>
+                </figure>
+
+                <figure
+                  class="deck-card is-back"
+                  data-deck-card="1"
+                  data-deck-src={STORY_ASSETS.gradScout}
+                  data-deck-caption="畢典二樓看台場刊照（規劃控台與燈光腳架位置）"
+                >
+                  <div class="deck-card-bar">
+                    <span class="deck-cam-label">CH-02 · 畢典場刊</span>
+                    <button type="button" class="hw-zoom-btn no-print" data-deck-zoom="1" aria-label="放大檢視畢典場刊照">
+                      放大
+                    </button>
+                  </div>
+                  <div class="deck-photo-wrap" role="button" tabindex="0" aria-label="切換或檢視畢典場刊照">
+                    <img
+                      src={STORY_ASSETS.gradScout}
+                      alt="畢業典禮二樓看台場刊照片，可見燈光架、折疊椅與俯瞰舞台視角"
+                      loading="lazy"
+                      decoding="async"
+                    />
+                  </div>
+                  <figcaption class="deck-caption">畢典場刊照 — 二樓看台空間配置與視野評估</figcaption>
+                </figure>
+              </div>
+
+              <div class="deck-switcher no-print" role="tablist" aria-label="切換高一活動照片">
+                <button type="button" role="tab" aria-selected="true" class="deck-switch-btn is-active" data-deck-switch="0">
+                  01 · 運動會 Multiplay
+                </button>
+                <button type="button" role="tab" aria-selected="false" class="deck-switch-btn" data-deck-switch="1">
+                  02 · 畢典場刊照
                 </button>
               </div>
 
-              <button
-                type="button"
-                class="hw-photo-trigger"
-                data-lightbox-open
-                data-lightbox-src={STORY_ASSETS.sportsMultiplay}
-                data-lightbox-caption="運動會 Multiplay 音控台與無線接收機架"
-                aria-label="放大檢視照片"
-              >
-                <img
-                  src={STORY_ASSETS.sportsMultiplay}
-                  alt="運動會現場筆電開啟 Multiplay 播放清單，接上音訊與電源設備機架"
-                  loading="lazy"
-                  decoding="async"
-                />
-                <span class="hw-glare" aria-hidden="true"></span>
-              </button>
-
-              <div class="hw-fader-strip no-print" data-tilt-lock>
+              <div class="hw-fader-strip no-print">
                 <div class="hw-fader-top">
                   <label for="story-demo-fader" class="hw-fader-label">推桿試玩 · FADE LEVEL</label>
                   <output id="story-demo-db" class="hw-fader-value" for="story-demo-fader">0.0 dB</output>
@@ -297,14 +328,12 @@ const sophomoreTechChips = [
                   <div class="hw-vu-fill" data-fader-meter style="width: 76%;"></div>
                 </div>
               </div>
-
-              <figcaption class="hw-caption">運動會現場 — Multiplay 搭配混音推桿取代滑鼠拉音量</figcaption>
-            </figure>
+            </div>
           </div>
         </div>
       </article>
 
-      <!-- 第三段：高二組長經歷（左疊圖：合唱比賽.jpg + 畢典首次場刊照.jpg） -->
+      <!-- 第三段：高二組長經歷（左單圖：合唱比賽.jpg） -->
       <article
         id="story-ch-3"
         class="story-card story-card--broadcast"
@@ -322,17 +351,11 @@ const sophomoreTechChips = [
         <div class="story-split-layout story-split-layout--reverse">
           <div class="story-copy">
             <div class="story-meta-row">
-              <span class="story-step-tag">03 · 高二歷程</span>
+              <span class="story-step-tag">03 · 高二組長</span>
               <span class="story-sub-tag">直播企劃與多機位實戰</span>
             </div>
 
-            <h3 class="story-title story-title--badged">
-              <span class="story-title-badge">
-                <span class="badge-rec-dot" aria-hidden="true"></span>
-                音控組長
-              </span>
-              <span class="story-title-rest">就算沒有預算，也能玩出一些花樣</span>
-            </h3>
+            <h3 class="story-title">就算沒有預算，也能玩出一些花樣</h3>
 
             <p class="story-paragraph">
               高二當上了音控組長，終於有空間去策畫以前敢想卻沒機會做的事，於是馬上著手籌備班際合唱比賽暨社團成發的直播企劃。
@@ -373,72 +396,43 @@ const sophomoreTechChips = [
           </div>
 
           <div class="story-media-col">
-            <div class="deck-widget" data-photo-deck>
-              <div class="deck-hud no-print">
-                <span class="deck-hud-tag">
-                  <span class="deck-hud-dot" aria-hidden="true"></span>
-                  MULTIVIEW · 雙畫面切換
+            <figure class="hw-frame" data-tilt-card>
+              <div class="hw-frame-bar">
+                <span class="hw-status">
+                  <span class="hw-rec-led" aria-hidden="true"></span>
+                  PGM · 直播監看
                 </span>
-                <span class="deck-hud-hint">點後圖切換・點前圖放大</span>
-              </div>
-
-              <div class="deck-stage">
-                <figure
-                  class="deck-card is-front"
-                  data-deck-card="0"
-                  data-deck-src={STORY_ASSETS.chorusLive}
-                  data-deck-caption="合唱比賽直播監看與 Control Room／YouTube Studio 後台畫面"
+                <button
+                  type="button"
+                  class="hw-zoom-btn no-print"
+                  data-lightbox-open
+                  data-lightbox-src={STORY_ASSETS.chorusLive}
+                  data-lightbox-caption="合唱比賽直播監看與 Control Room／YouTube Studio 後台畫面"
+                  aria-label="放大檢視合唱比賽直播畫面"
                 >
-                  <div class="deck-card-bar">
-                    <span class="deck-cam-label">PGM · 直播監看</span>
-                    <button type="button" class="hw-zoom-btn no-print" data-deck-zoom="0" aria-label="放大檢視合唱比賽照片">
-                      放大
-                    </button>
-                  </div>
-                  <div class="deck-photo-wrap" role="button" tabindex="0" aria-label="切換或檢視合唱比賽照片">
-                    <img
-                      src={STORY_ASSETS.chorusLive}
-                      alt="合唱比賽直播螢幕畫面與右側平板控制介面"
-                      loading="lazy"
-                      decoding="async"
-                    />
-                  </div>
-                  <figcaption class="deck-caption">合唱比賽直播 — 監看畫面與多機位串接</figcaption>
-                </figure>
-
-                <figure
-                  class="deck-card is-back"
-                  data-deck-card="1"
-                  data-deck-src={STORY_ASSETS.gradScout}
-                  data-deck-caption="二樓看台場勘實拍視角（規劃控台與燈光腳架位置）"
-                >
-                  <div class="deck-card-bar">
-                    <span class="deck-cam-label">PVW · 場刊視角</span>
-                    <button type="button" class="hw-zoom-btn no-print" data-deck-zoom="1" aria-label="放大檢視場刊照">
-                      放大
-                    </button>
-                  </div>
-                  <div class="deck-photo-wrap" role="button" tabindex="0" aria-label="切換或檢視場刊照">
-                    <img
-                      src={STORY_ASSETS.gradScout}
-                      alt="禮堂二樓看台場刊照片，可見燈光架、折疊椅與俯瞰舞台視角"
-                      loading="lazy"
-                      decoding="async"
-                    />
-                  </div>
-                  <figcaption class="deck-caption">場刊照 — 二樓看台空間配置與視野評估</figcaption>
-                </figure>
-              </div>
-
-              <div class="deck-switcher no-print" role="tablist" aria-label="切換顯示照片">
-                <button type="button" role="tab" aria-selected="true" class="deck-switch-btn is-active" data-deck-switch="0">
-                  01 · 合唱比賽直播
-                </button>
-                <button type="button" role="tab" aria-selected="false" class="deck-switch-btn" data-deck-switch="1">
-                  02 · 場刊照
+                  放大檢視
                 </button>
               </div>
-            </div>
+
+              <button
+                type="button"
+                class="hw-photo-trigger"
+                data-lightbox-open
+                data-lightbox-src={STORY_ASSETS.chorusLive}
+                data-lightbox-caption="合唱比賽直播監看與 Control Room／YouTube Studio 後台畫面"
+                aria-label="放大檢視合唱比賽照片"
+              >
+                <img
+                  src={STORY_ASSETS.chorusLive}
+                  alt="合唱比賽直播螢幕畫面與右側平板控制介面"
+                  loading="lazy"
+                  decoding="async"
+                />
+                <span class="hw-glare" aria-hidden="true"></span>
+              </button>
+
+              <figcaption class="hw-caption">合唱比賽直播 — 監看畫面與手機穩定器多機位串接</figcaption>
+            </figure>
           </div>
         </div>
       </article>
@@ -652,8 +646,8 @@ const sophomoreTechChips = [
     inset: 0;
     background-image: radial-gradient(var(--story-dot-color) 1.2px, transparent 1.2px);
     background-size: 22px 22px;
-    mask-image: radial-gradient(circle at 75% 45%, #000 0%, transparent 72%);
-    -webkit-mask-image: radial-gradient(circle at 75% 45%, #000 0%, transparent 72%);
+    mask-image: radial-gradient(circle at 25% 45%, #000 0%, transparent 72%);
+    -webkit-mask-image: radial-gradient(circle at 25% 45%, #000 0%, transparent 72%);
   }
 
   .story-origin-layout,
@@ -666,8 +660,8 @@ const sophomoreTechChips = [
   }
 
   .story-origin-layout { grid-template-columns: minmax(0, 1.35fr) minmax(260px, 0.95fr); }
-  .story-split-layout { grid-template-columns: minmax(0, 1.25fr) minmax(270px, 0.85fr); }
-  .story-split-layout--reverse { grid-template-columns: minmax(290px, 0.92fr) minmax(0, 1.18fr); }
+  .story-split-layout { grid-template-columns: minmax(0, 1.18fr) minmax(290px, 0.92fr); }
+  .story-split-layout--reverse { grid-template-columns: minmax(270px, 0.85fr) minmax(0, 1.25fr); }
   .story-split-layout--reverse .story-media-col { order: -1; }
 
   .story-meta-row { display: flex; flex-wrap: wrap; align-items: center; gap: 0.55rem 0.75rem; margin-bottom: 0.75rem; }
@@ -695,27 +689,6 @@ const sophomoreTechChips = [
     letter-spacing: -0.02em;
     color: var(--text);
   }
-
-  .story-title--badged { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem 0.75rem; }
-
-  .story-title-badge {
-    display: inline-flex;
-    align-items: center;
-    gap: 0.42rem;
-    padding: 0.26rem 0.82rem;
-    border-radius: 10px;
-    background: var(--story-orange-soft);
-    border: 1px solid var(--story-orange-border);
-    color: var(--focus-accent);
-    font-size: 0.82em;
-    font-weight: 750;
-    letter-spacing: 0.04em;
-    line-height: 1.2;
-    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.14);
-  }
-
-  .badge-rec-dot { width: 7px; height: 7px; border-radius: 50%; background: var(--story-orange); animation: story-rec-blink 2s ease-in-out infinite; }
-  @keyframes story-rec-blink { 0%, 100% { opacity: 1; transform: scale(1); } 50% { opacity: 0.4; transform: scale(0.85); } }
 
   .story-paragraph { margin: 0 0 0.95rem; font-size: 0.98rem; line-height: 1.8; color: var(--story-text-body); }
   .story-paragraph:last-of-type { margin-bottom: 0; }
@@ -797,97 +770,13 @@ const sophomoreTechChips = [
   .origin-trace-draw { stroke-dasharray: 375; stroke-dashoffset: 375; transition: stroke-dashoffset 1.2s cubic-bezier(0.22, 1, 0.36, 1) 0.2s; }
   .story-card--origin.is-revealed .origin-trace-draw { stroke-dashoffset: 0; }
 
-  /* 第二段：硬體玻璃相框 + 模擬推桿 */
+  /* 第二段：雙圖切換疊框 + 模擬推桿 */
   .story-media-col { display: flex; justify-content: center; }
-
-  .hw-frame {
-    margin: 0;
-    width: 100%;
-    max-width: 340px;
-    padding: 0.65rem;
-    border-radius: calc(var(--radius-lg) + 4px);
-    background: var(--story-frame-bg);
-    border: 1px solid var(--border-subtle);
-    box-shadow: var(--glass-shadow);
-    transform-style: preserve-3d;
-    transform: perspective(900px) rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg));
-    transition: transform 0.24s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.24s ease;
-    will-change: transform;
-  }
-
-  .hw-frame:hover { border-color: var(--story-orange-border); }
-  .hw-frame-bar { display: flex; align-items: center; justify-content: space-between; gap: 0.5rem; padding: 0.15rem 0.25rem 0.55rem; }
-  .hw-status { display: inline-flex; align-items: center; gap: 0.38rem; font-size: 0.71rem; font-weight: 700; letter-spacing: 0.08em; color: var(--text-tertiary); font-variant-numeric: tabular-nums; }
-  .hw-led { width: 7px; height: 7px; border-radius: 50%; background: #34C759; box-shadow: 0 0 calc(4px + var(--fader-glow, 0.76) * 8px) rgba(52, 199, 89, 0.75); }
-
-  .hw-zoom-btn {
-    padding: 0.18rem 0.58rem;
-    border-radius: var(--radius-pill);
-    border: 1px solid var(--border-subtle);
-    background: var(--pill-bg);
-    color: var(--text-muted);
-    font: inherit;
-    font-size: 0.72rem;
-    font-weight: 600;
-    cursor: pointer;
-    transition: background-color 0.2s ease, color 0.2s ease;
-  }
-
-  .hw-zoom-btn:hover { background: var(--pill-bg-hover); color: var(--text); }
-
-  .hw-photo-trigger {
-    position: relative;
-    display: block;
-    width: 100%;
-    padding: 0;
-    border: 0;
-    border-radius: calc(var(--radius-lg) - 4px);
-    overflow: hidden;
-    aspect-ratio: 3 / 4;
-    background: var(--surface-subtle);
-    cursor: zoom-in;
-  }
-
-  .hw-photo-trigger img { width: 100%; height: 100%; object-fit: cover; transition: transform 0.45s cubic-bezier(0.22, 1, 0.36, 1); }
-  .hw-frame:hover .hw-photo-trigger img { transform: scale(1.025); }
-  .hw-glare { position: absolute; inset: 0; pointer-events: none; background: linear-gradient(125deg, rgba(255, 255, 255, 0.14) 0%, transparent 42%); opacity: 0; transition: opacity 0.3s ease; }
-  .hw-frame:hover .hw-glare { opacity: 1; }
-
-  .hw-fader-strip { margin-top: 0.65rem; padding: 0.58rem 0.7rem; border-radius: 10px; background: var(--muted-bg); border: 1px solid var(--border-hairline); }
-  .hw-fader-top { display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.38rem; }
-  .hw-fader-label { font-size: 0.7rem; font-weight: 700; letter-spacing: 0.06em; color: var(--text-tertiary); }
-  .hw-fader-value { font-size: 0.76rem; font-weight: 700; font-variant-numeric: tabular-nums; color: var(--focus-accent); }
-  .hw-fader-range { width: 100%; margin: 0; accent-color: #FF7A1A; cursor: pointer; height: 18px; }
-  .hw-vu-meter { margin-top: 0.3rem; height: 5px; border-radius: 999px; background: var(--border-subtle); overflow: hidden; }
-  .hw-vu-fill { height: 100%; border-radius: 999px; background: linear-gradient(90deg, #34C759 0%, #FFB366 68%, #FF5500 100%); transition: width 0.08s linear; }
-  .hw-caption { margin: 0.55rem 0.2rem 0.1rem; font-size: 0.78rem; line-height: 1.45; color: var(--text-tertiary); text-align: center; }
-
-  /* 第三段：器材標籤 + 雙圖切換疊框 */
-  .story-tech-box { margin-top: 1.25rem; padding: 0.85rem 0.95rem; border-radius: 14px; background: var(--muted-bg); border: 1px solid var(--border-hairline); }
-  .story-tech-pills { display: flex; flex-wrap: wrap; gap: 0.42rem; margin-bottom: 0.58rem; }
-
-  .story-tech-pill {
-    padding: 0.3rem 0.72rem;
-    border-radius: var(--radius-pill);
-    border: 1px solid var(--border-subtle);
-    background: var(--pill-bg);
-    color: var(--text-muted);
-    font: inherit;
-    font-size: 0.78rem;
-    font-weight: 600;
-    cursor: pointer;
-    transition: background-color 0.2s ease, border-color 0.2s ease, color 0.2s ease;
-  }
-
-  .story-tech-pill:hover { background: var(--pill-bg-hover); color: var(--text); }
-  .story-tech-pill.is-active { background: var(--story-orange-soft); border-color: var(--story-orange-border); color: var(--focus-accent); }
-  .story-tech-note { margin: 0; font-size: 0.84rem; line-height: 1.55; color: var(--text-muted); }
-
   .deck-widget { width: 100%; max-width: 368px; }
   .deck-hud { display: flex; align-items: center; justify-content: space-between; margin-bottom: 0.65rem; padding-inline: 0.2rem; }
-  .deck-hud-tag { display: inline-flex; align-items: center; gap: 0.38rem; font-size: 0.71rem; font-weight: 700; letter-spacing: 0.08em; color: var(--text-tertiary); }
-  .deck-hud-dot { width: 6px; height: 6px; border-radius: 50%; background: #2DA8B2; }
+  .deck-hud-tag { display: inline-flex; align-items: center; gap: 0.38rem; font-size: 0.71rem; font-weight: 700; letter-spacing: 0.08em; color: var(--text-tertiary); font-variant-numeric: tabular-nums; }
   .deck-hud-hint { font-size: 0.73rem; color: var(--text-tertiary); }
+  .hw-led { width: 7px; height: 7px; border-radius: 50%; background: #34C759; box-shadow: 0 0 calc(4px + var(--fader-glow, 0.76) * 8px) rgba(52, 199, 89, 0.78); }
 
   .deck-stage {
     position: relative;
@@ -942,6 +831,90 @@ const sophomoreTechChips = [
   .deck-switch-btn:hover { background: var(--pill-bg-hover); color: var(--text); }
   .deck-switch-btn.is-active { background: var(--story-orange-soft); border-color: var(--story-orange-border); color: var(--focus-accent); }
 
+  .hw-fader-strip { margin-top: 0.7rem; padding: 0.62rem 0.78rem; border-radius: 12px; background: var(--story-frame-bg); border: 1px solid var(--border-subtle); }
+  .hw-fader-top { display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.38rem; }
+  .hw-fader-label { font-size: 0.7rem; font-weight: 700; letter-spacing: 0.06em; color: var(--text-tertiary); }
+  .hw-fader-value { font-size: 0.76rem; font-weight: 700; font-variant-numeric: tabular-nums; color: var(--focus-accent); }
+  .hw-fader-range { width: 100%; margin: 0; accent-color: #FF7A1A; cursor: pointer; height: 18px; }
+  .hw-vu-meter { margin-top: 0.3rem; height: 5px; border-radius: 999px; background: var(--border-subtle); overflow: hidden; }
+  .hw-vu-fill { height: 100%; border-radius: 999px; background: linear-gradient(90deg, #34C759 0%, #FFB366 68%, #FF5500 100%); transition: width 0.08s linear; }
+
+  /* 第三段：器材標籤 + 單圖硬體玻璃相框 */
+  .story-tech-box { margin-top: 1.25rem; padding: 0.85rem 0.95rem; border-radius: 14px; background: var(--muted-bg); border: 1px solid var(--border-hairline); }
+  .story-tech-pills { display: flex; flex-wrap: wrap; gap: 0.42rem; margin-bottom: 0.58rem; }
+
+  .story-tech-pill {
+    padding: 0.3rem 0.72rem;
+    border-radius: var(--radius-pill);
+    border: 1px solid var(--border-subtle);
+    background: var(--pill-bg);
+    color: var(--text-muted);
+    font: inherit;
+    font-size: 0.78rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background-color 0.2s ease, border-color 0.2s ease, color 0.2s ease;
+  }
+
+  .story-tech-pill:hover { background: var(--pill-bg-hover); color: var(--text); }
+  .story-tech-pill.is-active { background: var(--story-orange-soft); border-color: var(--story-orange-border); color: var(--focus-accent); }
+  .story-tech-note { margin: 0; font-size: 0.84rem; line-height: 1.55; color: var(--text-muted); }
+
+  .hw-frame {
+    margin: 0;
+    width: 100%;
+    max-width: 340px;
+    padding: 0.65rem;
+    border-radius: calc(var(--radius-lg) + 4px);
+    background: var(--story-frame-bg);
+    border: 1px solid var(--border-subtle);
+    box-shadow: var(--glass-shadow);
+    transform-style: preserve-3d;
+    transform: perspective(900px) rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg));
+    transition: transform 0.24s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.24s ease;
+    will-change: transform;
+  }
+
+  .hw-frame:hover { border-color: var(--story-orange-border); }
+  .hw-frame-bar { display: flex; align-items: center; justify-content: space-between; gap: 0.5rem; padding: 0.15rem 0.25rem 0.55rem; }
+  .hw-status { display: inline-flex; align-items: center; gap: 0.38rem; font-size: 0.71rem; font-weight: 700; letter-spacing: 0.08em; color: var(--text-tertiary); font-variant-numeric: tabular-nums; }
+  .hw-rec-led { width: 7px; height: 7px; border-radius: 50%; background: var(--story-orange); animation: story-rec-blink 2s ease-in-out infinite; }
+  @keyframes story-rec-blink { 0%, 100% { opacity: 1; transform: scale(1); } 50% { opacity: 0.4; transform: scale(0.85); } }
+
+  .hw-zoom-btn {
+    padding: 0.18rem 0.58rem;
+    border-radius: var(--radius-pill);
+    border: 1px solid var(--border-subtle);
+    background: var(--pill-bg);
+    color: var(--text-muted);
+    font: inherit;
+    font-size: 0.72rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background-color 0.2s ease, color 0.2s ease;
+  }
+
+  .hw-zoom-btn:hover { background: var(--pill-bg-hover); color: var(--text); }
+
+  .hw-photo-trigger {
+    position: relative;
+    display: block;
+    width: 100%;
+    padding: 0;
+    border: 0;
+    border-radius: calc(var(--radius-lg) - 4px);
+    overflow: hidden;
+    aspect-ratio: 3 / 4;
+    background: var(--surface-subtle);
+    cursor: zoom-in;
+  }
+
+  .hw-photo-trigger img { width: 100%; height: 100%; object-fit: cover; transition: transform 0.45s cubic-bezier(0.22, 1, 0.36, 1); }
+  .hw-frame:hover .hw-photo-trigger img { transform: scale(1.025); }
+  .hw-glare { position: absolute; inset: 0; pointer-events: none; background: linear-gradient(125deg, rgba(255, 255, 255, 0.14) 0%, transparent 42%); opacity: 0; transition: opacity 0.3s ease; }
+  .hw-frame:hover .hw-glare { opacity: 1; }
+  .hw-caption { margin: 0.55rem 0.2rem 0.1rem; font-size: 0.78rem; line-height: 1.45; color: var(--text-tertiary); text-align: center; }
+
   /* 放大檢視燈箱 */
   .story-lightbox { padding: 0; border: none; background: transparent; max-width: min(92vw, 760px); max-height: 92vh; overflow: visible; }
   .story-lightbox::backdrop { background: rgba(8, 8, 10, 0.82); -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px); }
@@ -969,7 +942,7 @@ const sophomoreTechChips = [
 
   @media (prefers-reduced-motion: reduce) {
     .story-js [data-story-reveal] { opacity: 1 !important; transform: none !important; transition: none !important; }
-    .badge-rec-dot, .origin-eq-bars span { animation: none !important; }
+    .hw-rec-led, .origin-eq-bars span { animation: none !important; }
     .origin-trace-draw { stroke-dashoffset: 0 !important; transition: none !important; }
     .hw-frame, .deck-card { transition: none !important; }
   }
@@ -1078,11 +1051,6 @@ const sophomoreTechChips = [
 
       storyRoot.querySelectorAll<HTMLElement>('[data-tilt-card]').forEach((frame) => {
         frame.addEventListener('pointermove', (e) => {
-          if ((e.target as HTMLElement | null)?.closest('[data-tilt-lock]')) {
-            frame.style.setProperty('--ry', '0deg');
-            frame.style.setProperty('--rx', '0deg');
-            return;
-          }
           const rect = frame.getBoundingClientRect();
           const px = (e.clientX - rect.left) / rect.width - 0.5;
           const py = (e.clientY - rect.top) / rect.height - 0.5;
@@ -1121,17 +1089,17 @@ const sophomoreTechChips = [
       });
     });
 
-    // 第二段：模擬推桿互動
+    // 第二段：模擬推桿互動（同步調整 LED 亮度、dB 讀數與 VU 電平條）
     const faderInput = storyRoot.querySelector<HTMLInputElement>('#story-demo-fader');
     const faderOut = storyRoot.querySelector<HTMLOutputElement>('#story-demo-db');
     const faderMeter = storyRoot.querySelector<HTMLElement>('[data-fader-meter]');
-    const hwFrame = storyRoot.querySelector<HTMLElement>('.hw-frame');
+    const consoleCard = storyRoot.querySelector<HTMLElement>('.story-card--console');
 
     if (faderInput && faderOut && faderMeter) {
       const updateFader = () => {
         const val = Number(faderInput.value);
         faderMeter.style.width = `${val}%`;
-        hwFrame?.style.setProperty('--fader-glow', String((val / 100).toFixed(2)));
+        consoleCard?.style.setProperty('--fader-glow', String((val / 100).toFixed(2)));
         if (val <= 1) {
           faderOut.textContent = '-∞ dB';
         } else {
@@ -1160,7 +1128,7 @@ const sophomoreTechChips = [
       });
     });
 
-    // 第三段：雙圖切換疊框 + 共用放大燈箱
+    // 第二段雙圖切換疊框 + 共用放大燈箱
     const deck = storyRoot.querySelector<HTMLElement>('[data-photo-deck]');
     const deckCards = deck ? Array.from(deck.querySelectorAll<HTMLElement>('[data-deck-card]')) : [];
     const deckSwitches = deck ? Array.from(deck.querySelectorAll<HTMLButtonElement>('[data-deck-switch]')) : [];
